@@ -11,7 +11,7 @@
     --redactix-primary-rgb: 37, 99, 235;
 
     /* Danger colors */
-    --redactix-danger: #dc2626;
+    --redactix-danger: #c81e1e;
     --redactix-danger-hover: #b91c1c;
     --redactix-danger-light: #fef2f2;
 
@@ -22,8 +22,16 @@
     --redactix-bg-hover: #f3f4f6;
     --redactix-bg-active: #e5e7eb;
     --redactix-text: #374151;
-    --redactix-text-muted: #6b7280;
-    --redactix-text-placeholder: #9ca3af;
+    --redactix-text-muted: #5f6673;
+    --redactix-text-placeholder: #6b7280;
+
+    /* Text on a filled primary / danger / grey button */
+    --redactix-on-primary: #ffffff;
+    --redactix-on-danger: #ffffff;
+    --redactix-on-muted: #ffffff;
+    --redactix-success: #047857;
+    /* Form field boundary: 3:1 against the background (WCAG 1.4.11) */
+    --redactix-field-border: #868e9b;
 
     /* UI elements */
     --redactix-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -33,7 +41,7 @@
     /* Content elements */
     --redactix-blockquote-bg: #f8fafc;
     --redactix-code-bg: #f3f4f6;
-    --redactix-code-color: #e11d48;
+    --redactix-code-color: #be123c;
     --redactix-mark-bg: #fef08a;
     --redactix-spoiler-bg: #374151;
 
@@ -41,7 +49,8 @@
     --redactix-code-editor-bg: #1e1e1e;
     --redactix-code-editor-gutter: #252526;
     --redactix-code-editor-text: #d4d4d4;
-    --redactix-code-editor-line: #858585;
+    --redactix-code-editor-line: #9a9a9a;
+    --redactix-code-editor-scrollbar: #767676;
     /* Semi-transparent: the selection is drawn in the textarea ON TOP of the highlighted
        backdrop — an opaque background would cover the text under the selection */
     --redactix-code-editor-selection: rgba(58, 110, 165, 0.45);
@@ -72,6 +81,7 @@
     /* Find highlight */
     --redactix-find-highlight: #fef08a;
     --redactix-find-current: #f97316;
+    --redactix-find-current-text: #111827;
 
     /* Drag states */
     --redactix-drag-bg: #dbeafe;
@@ -107,14 +117,14 @@
    ================================ */
 .redactix-wrapper.redactix-dark {
     /* Primary colors - slightly brighter for dark mode */
-    --redactix-primary: #3b82f6;
-    --redactix-primary-hover: #60a5fa;
+    --redactix-primary: #60a5fa;
+    --redactix-primary-hover: #93c5fd;
     --redactix-primary-light: #1e3a5f;
-    --redactix-primary-rgb: 59, 130, 246;
+    --redactix-primary-rgb: 96, 165, 250;
 
     /* Danger colors */
-    --redactix-danger: #ef4444;
-    --redactix-danger-hover: #f87171;
+    --redactix-danger: #f87171;
+    --redactix-danger-hover: #fca5a5;
     --redactix-danger-light: #3f1d1d;
 
     /* Base colors */
@@ -124,8 +134,13 @@
     --redactix-bg-hover: #374151;
     --redactix-bg-active: #4b5563;
     --redactix-text: #f3f4f6;
-    --redactix-text-muted: #9ca3af;
-    --redactix-text-placeholder: #6b7280;
+    --redactix-text-muted: #b6bdc9;
+    --redactix-text-placeholder: #9ca3af;
+    --redactix-on-primary: #111827;
+    --redactix-on-danger: #111827;
+    --redactix-on-muted: #111827;
+    --redactix-success: #34d399;
+    --redactix-field-border: #7d8696;
 
     /* UI elements */
     --redactix-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
@@ -134,7 +149,7 @@
     /* Content elements */
     --redactix-blockquote-bg: #111827;
     --redactix-code-bg: #374151;
-    --redactix-code-color: #fb7185;
+    --redactix-code-color: #fda4af;
     --redactix-mark-bg: #854d0e;
     --redactix-spoiler-bg: #e5e7eb;
 
@@ -184,14 +199,14 @@
 @media (prefers-color-scheme: dark) {
     .redactix-wrapper.redactix-auto {
         /* Primary colors */
-        --redactix-primary: #3b82f6;
-        --redactix-primary-hover: #60a5fa;
+        --redactix-primary: #60a5fa;
+        --redactix-primary-hover: #93c5fd;
         --redactix-primary-light: #1e3a5f;
-        --redactix-primary-rgb: 59, 130, 246;
+        --redactix-primary-rgb: 96, 165, 250;
 
         /* Danger colors */
-        --redactix-danger: #ef4444;
-        --redactix-danger-hover: #f87171;
+        --redactix-danger: #f87171;
+        --redactix-danger-hover: #fca5a5;
         --redactix-danger-light: #3f1d1d;
 
         /* Base colors */
@@ -201,8 +216,13 @@
         --redactix-bg-hover: #374151;
         --redactix-bg-active: #4b5563;
         --redactix-text: #f3f4f6;
-        --redactix-text-muted: #9ca3af;
-        --redactix-text-placeholder: #6b7280;
+        --redactix-text-muted: #b6bdc9;
+        --redactix-text-placeholder: #9ca3af;
+        --redactix-on-primary: #111827;
+        --redactix-on-danger: #111827;
+        --redactix-on-muted: #111827;
+        --redactix-success: #34d399;
+        --redactix-field-border: #7d8696;
 
         /* UI elements */
         --redactix-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
@@ -211,7 +231,7 @@
         /* Content elements */
         --redactix-blockquote-bg: #111827;
         --redactix-code-bg: #374151;
-        --redactix-code-color: #fb7185;
+        --redactix-code-color: #fda4af;
         --redactix-mark-bg: #854d0e;
         --redactix-spoiler-bg: #e5e7eb;
 
@@ -258,6 +278,28 @@
     }
 }
 
+/* color-scheme makes the browser's own UI (form controls, select pickers,
+   scrollbars, caret) match the editor theme. The light default has zero
+   specificity so a host stylesheet can override it. */
+:where(.redactix-wrapper) {
+    color-scheme: light;
+}
+
+.redactix-wrapper.redactix-dark {
+    color-scheme: dark;
+}
+
+.redactix-wrapper.redactix-auto {
+    color-scheme: light dark;
+}
+
+/* Surfaces that are dark in every theme */
+.redactix-floating-toolbar,
+.redactix-editor pre,
+.redactix-code-editor {
+    color-scheme: dark;
+}
+
 /* ================================
    Wrapper
    ================================ */
@@ -297,25 +339,34 @@
     border-radius: 4px;
     cursor: pointer;
     color: var(--redactix-text);
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 /* Find button — the first in the right group */
 .redactix-btn[data-command="find"] {
-    margin-left: auto;
+    margin-inline-start: auto;
 }
 
-.redactix-btn:hover {
-    background: var(--redactix-bg-hover);
+@media (hover: hover) {
+    .redactix-btn:hover {
+        background: var(--redactix-bg-hover);
+    }
 }
 
 .redactix-btn:active {
     background: var(--redactix-bg-active);
 }
 
-.redactix-btn.active {
+.redactix-btn.active,
+.redactix-btn[aria-pressed="true"] {
     background: var(--redactix-primary);
-    color: white;
+    color: var(--redactix-on-primary);
+}
+
+.redactix-btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+    background: transparent;
 }
 
 .redactix-btn svg {
@@ -340,6 +391,7 @@
     font-size: 16px;
     color: var(--redactix-text);
     white-space: pre-wrap;
+    overflow-wrap: break-word;
     /* Bottom corner rounding */
     border-bottom-left-radius: var(--redactix-radius);
     border-bottom-right-radius: var(--redactix-radius);
@@ -590,24 +642,23 @@
     display: flex;
     gap: 8px;
     align-items: center;
-    animation: redactix-menu-fade-in 0.15s ease;
 }
 
 .redactix-emoji-input input {
     width: 80px;
     padding: 6px 8px;
-    border: 1px solid var(--redactix-border);
+    border: 1px solid var(--redactix-field-border);
     border-radius: 4px;
     font-size: 20px;
     text-align: center;
     background: var(--redactix-bg);
     color: var(--redactix-text);
-    outline: none;
 }
 
 .redactix-emoji-input input:focus {
+    outline: 2px solid var(--redactix-primary);
+    outline-offset: 1px;
     border-color: var(--redactix-primary);
-    box-shadow: 0 0 0 3px rgba(var(--redactix-primary-rgb), 0.1);
 }
 
 .redactix-emoji-input input.invalid {
@@ -675,7 +726,7 @@
     padding: 0.1em 0.3em;
     border-radius: 3px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .redactix-editor .spoiler:hover,
@@ -826,6 +877,7 @@
 
 .redactix-editor .redactix-gallery-edit-btn:hover {
     background: var(--redactix-primary);
+    color: var(--redactix-on-primary);
 }
 
 /* Floating Edit button — same look as the embed Edit button. */
@@ -854,6 +906,7 @@
 
 .redactix-editor .redactix-video-edit-btn:hover {
     background: var(--redactix-primary);
+    color: var(--redactix-on-primary);
 }
 
 .redactix-editor hr {
@@ -902,34 +955,38 @@
 /* ================================
    Modal
    ================================ */
-.redactix-modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: var(--redactix-overlay);
-    z-index: 10000;
-    display: none;
-    justify-content: center;
-    align-items: center;
-    backdrop-filter: blur(2px);
-}
-
-.redactix-modal-overlay.is-open {
-    display: flex;
-}
-
+/* A native modal <dialog> (showModal): top layer, ::backdrop. No
+   unconditional `display` here — it would override the closed state. */
 .redactix-modal-content {
+    box-sizing: border-box;
     background: var(--redactix-bg);
+    color: var(--redactix-text);
+    border: none;
+    margin: auto;
     padding: 24px;
     border-radius: 12px;
     width: 720px;
     max-width: 90%;
-    max-height: 90vh;
+    max-height: 90dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     box-shadow: var(--redactix-shadow);
-    animation: redactix-modal-fade-in 0.2s ease;
+}
+
+/* Without overflow:hidden the backdrop is not a scroll container and
+   wheel / touch gestures over it would scroll the page. */
+.redactix-modal-content::backdrop {
+    /* Fallback: older engines don't inherit custom properties here. */
+    background: var(--redactix-overlay, rgba(0, 0, 0, 0.4));
+    backdrop-filter: blur(2px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .redactix-modal-content[open] {
+        animation: redactix-modal-fade-in 0.2s ease;
+    }
 }
 
 /* Modal window - responsive grid for fields */
@@ -972,10 +1029,17 @@
     }
 }
 
-.redactix-modal-content h3 {
+.redactix-modal-content .redactix-modal-title {
     margin: 0 0 20px 0;
+    padding: 0;
+    border: none;
+    font-family: inherit;
     font-size: 18px;
     font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: balance;
     color: var(--redactix-text);
 }
 
@@ -995,7 +1059,7 @@
     padding: 10px 12px;
     margin-bottom: 16px;
     box-sizing: border-box;
-    border: 1px solid var(--redactix-border);
+    border: 1px solid var(--redactix-field-border);
     border-radius: var(--redactix-radius);
     font-size: 14px;
     background: var(--redactix-bg);
@@ -1011,9 +1075,14 @@
 .redactix-modal-content input:focus,
 .redactix-modal-content textarea:focus,
 .redactix-modal-content select:focus {
-    outline: none;
+    /* An outline survives forced colors; a box-shadow ring doesn't. */
+    outline: 2px solid var(--redactix-primary);
+    outline-offset: 1px;
     border-color: var(--redactix-primary);
-    box-shadow: 0 0 0 3px rgba(var(--redactix-primary-rgb), 0.1);
+}
+
+.redactix-modal-content [aria-invalid="true"] {
+    border-color: var(--redactix-danger);
 }
 
 .redactix-modal-content textarea {
@@ -1074,6 +1143,8 @@
 }
 
 .redactix-modal-content .redactix-attr-crumb {
+    min-width: 24px;
+    min-height: 24px;
     padding: 2px 8px;
     border: 1px solid var(--redactix-border);
     border-radius: 4px;
@@ -1090,7 +1161,7 @@
 .redactix-modal-content .redactix-attr-crumb.is-active {
     background: var(--redactix-primary);
     border-color: var(--redactix-primary);
-    color: #fff;
+    color: var(--redactix-on-primary);
 }
 
 .redactix-attr-sep {
@@ -1133,7 +1204,7 @@
     font-size: 14px;
     font-weight: 400;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     background: var(--redactix-bg);
     color: var(--redactix-text);
 }
@@ -1159,7 +1230,7 @@
 }
 
 .redactix-modal-footer-right {
-    margin-left: auto;
+    margin-inline-start: auto;
 }
 
 .redactix-modal-btn {
@@ -1174,7 +1245,7 @@
 
 .redactix-modal-btn-primary {
     background: var(--redactix-primary);
-    color: white;
+    color: var(--redactix-on-primary);
 }
 
 .redactix-modal-btn-primary:hover {
@@ -1193,7 +1264,7 @@
 
 .redactix-modal-btn-danger {
     background: var(--redactix-danger);
-    color: white;
+    color: var(--redactix-on-danger);
 }
 
 .redactix-modal-btn-danger:hover {
@@ -1202,7 +1273,7 @@
 
 .redactix-modal-btn-gray {
     background: var(--redactix-text-muted);
-    color: white;
+    color: var(--redactix-on-muted);
 }
 
 .redactix-modal-btn-gray:hover {
@@ -1242,14 +1313,14 @@
     padding: 6px;
     z-index: 100;
     min-width: 200px;
-    animation: redactix-menu-fade-in 0.15s ease;
 }
 
 /* Table Handles */
 .redactix-table-handle {
     position: absolute;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
     display: none;
     align-items: center;
     justify-content: center;
@@ -1259,7 +1330,7 @@
     border-radius: 4px;
     color: var(--redactix-text-placeholder);
     z-index: 50;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .redactix-table-handle:hover {
@@ -1404,6 +1475,7 @@
 
 .redactix-editor .redactix-embed-edit-btn:hover {
     background: var(--redactix-primary);
+    color: var(--redactix-on-primary);
 }
 
 /* No hover on touch devices — Edit buttons (embed / video / gallery)
@@ -1484,6 +1556,9 @@
     position: absolute;
     width: 24px;
     height: 24px;
+    padding: 0;
+    border: none;
+    background: transparent;
     display: none;
     align-items: center;
     justify-content: center;
@@ -1495,7 +1570,7 @@
     touch-action: none;
     z-index: 10;
     border-radius: 4px;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .redactix-block-handle:hover {
@@ -1506,7 +1581,7 @@
 .redactix-block-handle.dragging {
     cursor: grabbing;
     background: var(--redactix-primary);
-    color: white;
+    color: var(--redactix-on-primary);
 }
 
 /* Handle for the entire list */
@@ -1551,13 +1626,12 @@
     border: none;
     border-radius: 50%;
     background: var(--redactix-primary);
-    color: #fff;
+    color: var(--redactix-on-primary);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .redactix-gap-handle:hover .redactix-gap-button {
@@ -1580,7 +1654,7 @@
 
 .redactix-container-handle:hover {
     background: var(--redactix-primary);
-    color: #fff;
+    color: var(--redactix-on-primary);
 }
 
 .redactix-editor .redactix-block-dragging,
@@ -1617,7 +1691,6 @@
     /* Above the fullscreen wrapper (z-index 9999). */
     z-index: 10001;
     min-width: 180px;
-    animation: redactix-menu-fade-in 0.15s ease;
 }
 
 @keyframes redactix-menu-fade-in {
@@ -1649,7 +1722,13 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    width: 100%;
     padding: 8px 10px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    line-height: inherit;
+    text-align: start;
     cursor: pointer;
     font-size: 14px;
     color: var(--redactix-text);
@@ -1657,7 +1736,8 @@
     transition: background 0.1s ease;
 }
 
-.redactix-menu-item:hover {
+.redactix-menu-item:hover,
+.redactix-menu-item:focus-visible {
     background: var(--redactix-bg-hover);
 }
 
@@ -1669,7 +1749,8 @@
     color: var(--redactix-danger);
 }
 
-.redactix-menu-item-danger:hover {
+.redactix-menu-item-danger:hover,
+.redactix-menu-item-danger:focus-visible {
     background: var(--redactix-danger-light);
 }
 
@@ -1681,6 +1762,7 @@
 
 .redactix-menu-divider {
     height: 1px;
+    border: none;
     background: var(--redactix-border);
     margin: 6px 0;
 }
@@ -1699,7 +1781,6 @@
     border-radius: 8px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
     z-index: 1000;
-    animation: redactix-floating-fade-in 0.15s ease;
 }
 
 @keyframes redactix-floating-fade-in {
@@ -1725,17 +1806,19 @@
     border-radius: 4px;
     cursor: pointer;
     color: var(--redactix-floating-text);
-    transition: all 0.1s ease;
+    transition: background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease;
 }
 
-.redactix-floating-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
+@media (hover: hover) {
+    .redactix-floating-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
 }
 
 .redactix-floating-btn.active {
     background: var(--redactix-primary);
-    color: white;
+    color: var(--redactix-on-primary);
 }
 
 .redactix-floating-btn svg {
@@ -1960,22 +2043,24 @@
     color: transparent !important;
 }
 
-/* Скроллбар для редактора кода */
-.redactix-code-textarea::-webkit-scrollbar {
-    height: 10px;
+/* Code editor scrollbar */
+.redactix-code-textarea {
+    scrollbar-color: var(--redactix-code-editor-scrollbar) var(--redactix-code-editor-bg);
 }
 
-.redactix-code-textarea::-webkit-scrollbar-track {
-    background: var(--redactix-code-editor-bg);
-}
+@supports not (scrollbar-color: auto) {
+    .redactix-code-textarea::-webkit-scrollbar {
+        height: 10px;
+    }
 
-.redactix-code-textarea::-webkit-scrollbar-thumb {
-    background: #424242;
-    border-radius: 5px;
-}
+    .redactix-code-textarea::-webkit-scrollbar-track {
+        background: var(--redactix-code-editor-bg);
+    }
 
-.redactix-code-textarea::-webkit-scrollbar-thumb:hover {
-    background: #555;
+    .redactix-code-textarea::-webkit-scrollbar-thumb {
+        background: var(--redactix-code-editor-scrollbar);
+        border-radius: 5px;
+    }
 }
 
 /* ================================
@@ -2045,18 +2130,29 @@ body.redactix-fullscreen-active {
    ================================ */
 .redactix-find-panel {
     position: absolute;
+    inset: auto;
     top: 50px;
     right: 12px;
+    margin: 0;
+    width: auto;
+    height: auto;
+    color: var(--redactix-text);
     background: var(--redactix-bg);
     border: 1px solid var(--redactix-border);
     border-radius: var(--redactix-radius);
     box-shadow: var(--redactix-shadow);
     padding: 8px;
     z-index: 200;
+}
+
+.redactix-find-panel[open] {
+    display: block;
+}
+
+.redactix-find-panel > search {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    animation: redactix-find-panel-fade-in 0.15s ease;
 }
 
 @keyframes redactix-find-panel-fade-in {
@@ -2081,16 +2177,19 @@ body.redactix-fullscreen-active {
 .redactix-find-input,
 .redactix-replace-input {
     padding: 6px 10px;
-    border: 1px solid var(--redactix-border);
+    border: 1px solid var(--redactix-field-border);
     border-radius: 4px;
     font-size: 14px;
     width: 200px;
-    outline: none;
+    background: var(--redactix-bg);
+    color: var(--redactix-text);
     transition: border-color 0.15s;
 }
 
 .redactix-find-input:focus,
 .redactix-replace-input:focus {
+    outline: 2px solid var(--redactix-primary);
+    outline-offset: 1px;
     border-color: var(--redactix-primary);
 }
 
@@ -2116,7 +2215,7 @@ body.redactix-fullscreen-active {
     border-radius: 4px;
     cursor: pointer;
     color: var(--redactix-text);
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .redactix-find-btn:hover {
@@ -2144,7 +2243,7 @@ body.redactix-fullscreen-active {
 
 .redactix-find-highlight.redactix-find-current {
     background: var(--redactix-find-current);
-    color: white;
+    color: var(--redactix-find-current-text);
 }
 
 /* ================================
@@ -2205,7 +2304,7 @@ body.redactix-fullscreen-active {
     margin-left: 10px;
     padding: 4px 12px;
     background: var(--redactix-danger);
-    color: white;
+    color: var(--redactix-on-danger);
     border: none;
     border-radius: 4px;
     font-size: 12px;
@@ -2304,7 +2403,7 @@ body.redactix-fullscreen-active {
 
 .redactix-upload-status.is-success,
 .redactix-browse-status.is-success {
-    color: #10b981;
+    color: var(--redactix-success);
 }
 
 .redactix-upload-status.is-error,
@@ -2385,6 +2484,7 @@ body.redactix-fullscreen-active {
     gap: 8px;
     max-height: 250px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 8px;
     background: var(--redactix-bg-secondary);
     border: 1px solid var(--redactix-border);
@@ -2404,7 +2504,7 @@ body.redactix-fullscreen-active {
     border-radius: 6px;
     background: var(--redactix-bg);
     cursor: pointer;
-    transition: border-color 0.15s, transform 0.15s;
+    transition: border-color 0.15s;
 }
 
 .redactix-browse-grid.is-video .redactix-browse-tile {
@@ -2413,27 +2513,42 @@ body.redactix-fullscreen-active {
 }
 
 .redactix-browse-tile:hover,
-.redactix-browse-tile:focus-visible,
 .redactix-browse-tile.is-picked {
     border-color: var(--redactix-primary);
+}
+
+/* The tile clips its children, so the focus ring is drawn on the tile. */
+.redactix-browse-tile:has(> .redactix-browse-pick:focus-visible) {
+    border-color: var(--redactix-primary);
+    outline: 2px solid var(--redactix-primary);
+    outline-offset: 1px;
+}
+
+.redactix-modal-content .redactix-browse-pick {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
     outline: none;
 }
 
-.redactix-browse-tile:hover {
-    transform: scale(1.02);
-}
-
-.redactix-browse-tile > img {
+.redactix-browse-pick > img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.redactix-browse-tile > video {
+.redactix-browse-pick > video {
     display: block;
     width: 100%;
     height: 90px;
+    pointer-events: none;
     object-fit: cover;
 }
 
@@ -2462,8 +2577,8 @@ body.redactix-fullscreen-active {
     position: absolute;
     top: 4px;
     right: 4px;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: none;
     border-radius: 50%;
@@ -2477,13 +2592,14 @@ body.redactix-fullscreen-active {
 /* Hover devices: show the delete button on hover only. Touch devices have
    no hover, so there it stays visible. */
 @media (hover: hover) {
+    /* Transparent rather than display:none, so it stays in the tab order. */
     .redactix-modal-content .redactix-browse-delete {
-        display: none;
+        opacity: 0;
     }
 
     .redactix-browse-tile:hover .redactix-browse-delete,
     .redactix-browse-tile:focus-within .redactix-browse-delete {
-        display: block;
+        opacity: 1;
     }
 }
 
@@ -2509,6 +2625,7 @@ body.redactix-fullscreen-active {
     margin-bottom: 12px;
     padding: 8px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--redactix-bg-secondary);
     border: 1px solid var(--redactix-border);
     border-radius: 8px;
@@ -2541,6 +2658,11 @@ body.redactix-fullscreen-active {
 }
 
 .redactix-gallery-handle {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: none;
+    background: transparent;
     color: var(--redactix-text-placeholder);
     font-size: 14px;
     text-align: center;
@@ -2650,8 +2772,8 @@ body.redactix-fullscreen-active {
     z-index: 1000;
     max-height: 320px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     min-width: 280px;
-    animation: redactix-slash-menu-fade-in 0.15s ease;
 }
 
 @keyframes redactix-slash-menu-fade-in {
@@ -2755,16 +2877,6 @@ body.redactix-fullscreen-active {
     padding-right: 40px;
 }
 
-.redactix-wrapper.redactix-rtl .redactix-toolbar {
-    flex-direction: row-reverse;
-}
-
-/* Find button - the first in the left group (inverted for RTL) */
-.redactix-wrapper.redactix-rtl .redactix-btn[data-command="find"] {
-    margin-left: 0;
-    margin-right: auto;
-}
-
 /* Block handles: the RTL position (right of the block) is computed in JS. */
 
 /* Callouts in RTL: the wide padding (inner handles, emoji) is on the right */
@@ -2818,15 +2930,6 @@ body.redactix-fullscreen-active {
     text-align: right;
 }
 
-.redactix-wrapper.redactix-rtl .redactix-modal-footer {
-    flex-direction: row-reverse;
-}
-
-.redactix-wrapper.redactix-rtl .redactix-modal-footer-right {
-    margin-left: 0;
-    margin-right: auto;
-}
-
 /* Inputs и textareas в RTL */
 .redactix-wrapper.redactix-rtl input[type="text"],
 .redactix-wrapper.redactix-rtl input[type="number"],
@@ -2842,17 +2945,9 @@ body.redactix-fullscreen-active {
     text-align: right;
 }
 
-.redactix-wrapper.redactix-rtl .redactix-menu-item {
-    flex-direction: row-reverse;
-}
-
 /* Slash Commands in RTL */
 .redactix-wrapper.redactix-rtl .redactix-slash-menu {
     text-align: right;
-}
-
-.redactix-wrapper.redactix-rtl .redactix-slash-item {
-    flex-direction: row-reverse;
 }
 
 .redactix-wrapper.redactix-rtl .redactix-slash-content {
@@ -2865,11 +2960,6 @@ body.redactix-fullscreen-active {
     left: 12px;
 }
 
-.redactix-wrapper.redactix-rtl .redactix-find-row,
-.redactix-wrapper.redactix-rtl .redactix-replace-row {
-    flex-direction: row-reverse;
-}
-
 .redactix-wrapper.redactix-rtl .redactix-find-input,
 .redactix-wrapper.redactix-rtl .redactix-replace-input {
     direction: rtl;
@@ -2877,10 +2967,6 @@ body.redactix-fullscreen-active {
 }
 
 /* Floating Toolbar в RTL */
-.redactix-wrapper.redactix-rtl .redactix-floating-toolbar {
-    flex-direction: row-reverse;
-}
-
 /* Table handles в RTL */
 .redactix-wrapper.redactix-rtl .redactix-editor td,
 .redactix-wrapper.redactix-rtl .redactix-editor th {
@@ -2946,5 +3032,162 @@ body.redactix-fullscreen-active {
     .redactix-floating-toolbar {
         flex-wrap: wrap;
         max-width: 280px;
+    }
+}
+
+/* ================================
+   Keyboard focus
+   ================================ */
+.redactix-wrapper :where(button, input:not([type="file"]), select, textarea:not(.redactix-code-textarea), a[href]):focus-visible {
+    outline: 2px solid var(--redactix-primary);
+    outline-offset: 2px;
+}
+
+.redactix-wrapper.redactix-block-menu :where(button):focus-visible,
+.redactix-wrapper .redactix-table-menu :where(button):focus-visible {
+    outline-offset: -2px;
+}
+
+.redactix-floating-toolbar :where(button):focus-visible {
+    outline-color: var(--redactix-floating-text);
+}
+
+/* The editing surfaces have no outline of their own: the frame shows focus. */
+.redactix-wrapper:has(> .redactix-editor:focus-within),
+.redactix-wrapper:has(> .redactix-code-editor:focus-within) {
+    border-color: var(--redactix-primary);
+}
+
+/* Edit buttons are revealed on hover — and when reached by keyboard. */
+.redactix-editor .redactix-embed-edit-btn:focus-visible,
+.redactix-editor .redactix-video-edit-btn:focus-visible,
+.redactix-editor .redactix-gallery-edit-btn:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.redactix-upload-label:focus-within {
+    outline: 2px solid var(--redactix-primary);
+    outline-offset: 4px;
+}
+
+.redactix-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ================================
+   Motion
+   ================================ */
+@media (prefers-reduced-motion: no-preference) {
+    .redactix-block-menu,
+    .redactix-table-menu,
+    .redactix-emoji-input {
+        animation: redactix-menu-fade-in 0.15s ease;
+    }
+
+    .redactix-floating-toolbar {
+        animation: redactix-floating-fade-in 0.15s ease;
+    }
+
+    .redactix-slash-menu {
+        animation: redactix-slash-menu-fade-in 0.15s ease;
+    }
+
+    .redactix-find-panel[open] {
+        animation: redactix-find-panel-fade-in 0.15s ease;
+    }
+
+    .redactix-gap-button {
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+}
+
+/* Spinners keep turning (they mean "still working"), just slowly. */
+@media (prefers-reduced-motion: reduce) {
+    .redactix-spinner,
+    .redactix-upload-loading svg {
+        animation-duration: 4s;
+    }
+
+    .redactix-gap-handle:hover .redactix-gap-button {
+        transform: none;
+    }
+}
+
+/* ================================
+   Touch
+   ================================ */
+@media (pointer: coarse) {
+    .redactix-btn,
+    .redactix-floating-btn,
+    .redactix-find-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .redactix-menu-item,
+    .redactix-modal-content .redactix-modal-btn {
+        min-height: 44px;
+    }
+
+    .redactix-floating-toolbar {
+        max-width: calc(100vw - 16px);
+    }
+
+    /* Under 16px iOS zooms the page when a field gets focus. */
+    .redactix-modal-content input[type="text"],
+    .redactix-modal-content input[type="number"],
+    .redactix-modal-content textarea,
+    .redactix-modal-content select,
+    .redactix-modal-content .redactix-gallery-item input.redactix-gallery-input,
+    .redactix-find-input,
+    .redactix-replace-input {
+        font-size: 16px;
+    }
+}
+
+/* ================================
+   Forced colors (Windows High Contrast)
+   Backgrounds and shadows are replaced, so states need an outline.
+   ================================ */
+@media (forced-colors: active) {
+    .redactix-btn[aria-pressed="true"],
+    .redactix-floating-btn[aria-pressed="true"],
+    .redactix-floating-btn.active,
+    .redactix-attr-crumb.is-active,
+    .redactix-embed-tab.is-active,
+    .redactix-slash-item.selected,
+    .redactix-menu-item:hover,
+    .redactix-menu-item:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+
+    .redactix-floating-toolbar,
+    .redactix-modal-content,
+    .redactix-find-panel,
+    .redactix-slash-menu {
+        border: 1px solid CanvasText;
+    }
+
+    .redactix-modal-content .redactix-modal-btn,
+    .redactix-gap-button {
+        border: 1px solid ButtonText;
+    }
+
+    .redactix-gap-line {
+        background: CanvasText;
+    }
+
+    .redactix-find-highlight.redactix-find-current {
+        outline: 2px solid Highlight;
     }
 }

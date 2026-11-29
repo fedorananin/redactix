@@ -279,7 +279,7 @@ export default class QuoteCard extends Module {
             const photoGrid = document.createElement('div');
             photoGrid.className = 'redactix-modal-grid';
 
-            const urlGroup = inputGroup(this.t('quoteCard.photoUrl'), 'text', data.photoUrl, { placeholder: 'https://...' });
+            const urlGroup = inputGroup(this.t('quoteCard.photoUrl'), 'text', data.photoUrl, { placeholder: 'https://...', kind: 'url' });
             urlGroup.classList.add('redactix-modal-full-width');
             photoUrlInput = urlGroup.field;
 
@@ -388,8 +388,7 @@ export default class QuoteCard extends Module {
                 figcaption.insertBefore(img, figcaption.firstChild);
             }
             img.setAttribute('src', safePhotoUrl);
-            if (photoAlt) img.setAttribute('alt', photoAlt);
-            else img.removeAttribute('alt');
+            img.setAttribute('alt', photoAlt || '');
             // No width/height — required by spec
             img.removeAttribute('width');
             img.removeAttribute('height');
@@ -682,7 +681,7 @@ export default class QuoteCard extends Module {
                     merged.appendChild(n);
                 }
             });
-            span.innerHTML = '';
+            span.replaceChildren();
             span.appendChild(merged);
             figcaption.appendChild(span);
         }

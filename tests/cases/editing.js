@@ -282,7 +282,7 @@ export default async function () {
         ed.toolbar.element.querySelectorAll('button').forEach(b => {
             eq(b.style.opacity, '');
             eq(b.style.pointerEvents, '');
-            eq(b.disabled, false);
+            eq(b.hasAttribute('aria-disabled'), false);
         });
         eq(ed.editorEl.style.display, '');
     });

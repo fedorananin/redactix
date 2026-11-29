@@ -20,7 +20,7 @@
         import { done } from './lib.js';
         // Each suite registers its cases in order. Suites live in
         // tests/cases/ — one file per area so they can grow independently.
-        const suites = ['core', 'blocks', 'media', 'editing'];
+        const suites = ['core', 'blocks', 'media', 'editing', 'a11y'];
         for (const name of suites) {
             try {
                 const mod = await import(`./cases/${name}.js`);

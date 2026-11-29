@@ -3,7 +3,8 @@ import Icons from '../ui/Icons.js';
 import { sanitizeUrl, composeLinkRel } from '../core/dom-utils.js';
 import { pushEscapeLayer } from '../core/layers.js';
 import { placePopover, getSelectionRect } from '../ui/popover.js';
-import { inputGroup, checkbox, statusLine } from '../ui/form-helpers.js';
+import { inputGroup, checkbox, statusLine, markInvalid } from '../ui/form-helpers.js';
+import { initRovingFocus } from '../ui/a11y.js';
 
 // Elements whose text forms one "line" for inline formatting: a mark / code
 // / spoiler is never allowed to swallow one of these.
@@ -37,6 +38,8 @@ export default class FloatingToolbar extends Module {
         this.toolbar = document.createElement('div');
         this.toolbar.className = 'redactix-floating-toolbar';
         this.toolbar.style.display = 'none';
+        this.toolbar.setAttribute('role', 'toolbar');
+        this.toolbar.setAttribute('aria-label', this.t('a11y.formatting'));
 
         // Formatting buttons
         const buttons = [
@@ -56,6 +59,8 @@ export default class FloatingToolbar extends Module {
             if (btn.type === 'separator') {
                 const sep = document.createElement('div');
                 sep.className = 'redactix-floating-separator';
+                sep.setAttribute('role', 'separator');
+                sep.setAttribute('aria-orientation', 'vertical');
                 this.toolbar.appendChild(sep);
                 return;
             }
@@ -67,6 +72,8 @@ export default class FloatingToolbar extends Module {
             button.title = btn.title;
             button.setAttribute('aria-label', btn.title);
             button.dataset.name = btn.name;
+            // Every entry but the link (it opens a dialog) is a toggle.
+            if (btn.name !== 'link') button.setAttribute('aria-pressed', 'false');
 
             const run = () => {
                 if (!this.isSelectionEditable()) return;
@@ -79,20 +86,21 @@ export default class FloatingToolbar extends Module {
                 }
             };
 
+            // mousedown keeps the selection; act on click, so a modal is
+            // never opened while the pointer is still down (see Toolbar).
             button.addEventListener('mousedown', (e) => {
-                if (e.button !== 0) return;
                 e.preventDefault();
+                e.stopPropagation();
+            });
+            button.addEventListener('click', (e) => {
                 e.stopPropagation();
                 run();
             });
 
-            // Keyboard activation (click with detail === 0)
-            button.addEventListener('click', (e) => {
-                if (e.detail === 0) run();
-            });
-
             this.toolbar.appendChild(button);
         });
+
+        initRovingFocus(this.toolbar);
 
         // Lives in the wrapper (inherits theme variables) but is
         // position: fixed, so the wrapper's overflow never clips it.
@@ -106,8 +114,7 @@ export default class FloatingToolbar extends Module {
         });
 
         this.instance.listen(document, 'mousedown', (e) => {
-            if (!this.instance.wrapper.contains(e.target) &&
-                !e.target.closest('.redactix-modal-overlay')) {
+            if (!this.instance.wrapper.contains(e.target)) {
                 this.hide();
             }
         });
@@ -253,6 +260,7 @@ export default class FloatingToolbar extends Module {
             }
 
             btn.classList.toggle('active', isActive);
+            if (btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed', String(isActive));
         });
     }
 
@@ -293,10 +301,9 @@ export default class FloatingToolbar extends Module {
         // relative links into absolute ones.
         const urlGroup = inputGroup(this.t('link.url'), 'text',
             existingLink ? (existingLink.getAttribute('href') || '') : 'https://',
-            { placeholder: 'https://example.com' });
+            { placeholder: 'https://example.com', kind: 'url' });
         const urlInput = urlGroup.field;
         const status = statusLine('', { error: true });
-        urlInput.addEventListener('input', () => { status.textContent = ''; });
 
         // Link text
         const textGroup = inputGroup(this.t('link.linkText'), 'text', originalText);
@@ -317,7 +324,8 @@ export default class FloatingToolbar extends Module {
                 .filter(t => t && !['nofollow', 'noopener', 'noreferrer'].includes(t.toLowerCase()))
                 .join(' ');
             const relGroup = inputGroup(this.t('link.relExceptNofollow'), 'text', relExtra, {
-                placeholder: this.t('link.relPlaceholder')
+                placeholder: this.t('link.relPlaceholder'),
+                kind: 'id'
             });
             relInput = relGroup.field;
 
@@ -380,8 +388,7 @@ export default class FloatingToolbar extends Module {
                 // Validate URL scheme — javascript:/data:text/html are rejected.
                 const safeUrl = sanitizeUrl(url);
                 if (!safeUrl) {
-                    status.textContent = this.t('link.invalidUrl');
-                    urlInput.focus();
+                    markInvalid(urlInput, status, this.t('link.invalidUrl'));
                     return false;
                 }
 

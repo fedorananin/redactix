@@ -86,7 +86,7 @@ export default class List extends Module {
     outdent(items) {
         this.withCaret(() => this.transact(() => {
             let firstResult = null;
-            items.slice().reverse().forEach(li => {
+            items.toReversed().forEach(li => {
                 firstResult = this.outdentItem(li) || firstResult;
             });
             return firstResult;

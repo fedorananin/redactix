@@ -53,10 +53,10 @@ export default async function () {
         const ed = makeEditor('<p>x</p>');
         caret(ed.editorEl.querySelector('p').firstChild, 1);
         mod(ed, 'Table').openModal();
-        const overlay = ed.wrapper.querySelector('.redactix-modal-overlay');
-        assert(overlay.classList.contains('is-open'), 'modal open');
-        overlay.querySelector('.redactix-modal-btn-primary').click();
-        assert(!overlay.classList.contains('is-open'), 'modal closed after save');
+        const dialog = ed.wrapper.querySelector('dialog.redactix-modal-content');
+        assert(dialog.open, 'modal open');
+        dialog.querySelector('.redactix-modal-btn-primary').click();
+        assert(!dialog.open, 'modal closed after save');
         eq(ed.editorEl.querySelectorAll('table').length, 1, 'one table');
         excludes(ed.getContent(), '<p><table');
     });
@@ -106,7 +106,7 @@ export default async function () {
         const ed = makeEditor('<pre><code class="language-diff hljs">- a</code></pre><p>x</p>');
         const pre = ed.editorEl.querySelector('pre');
         mod(ed, 'Code').openModal(pre);
-        const overlay = ed.wrapper.querySelector('.redactix-modal-overlay');
+        const overlay = ed.wrapper.querySelector('dialog.redactix-modal-content');
         const select = overlay.querySelector('select');
         eq(select.value, 'diff', 'unknown language preselected');
         const labels = Array.from(overlay.querySelectorAll('label')).map(l => l.textContent);

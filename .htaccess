@@ -70,4 +70,5 @@ Options -Indexes
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     # The editor demo may be framed only by this site (clickjacking).
     Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Content-Security-Policy "frame-ancestors 'self'"
 </IfModule>

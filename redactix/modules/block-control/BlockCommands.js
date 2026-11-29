@@ -231,6 +231,41 @@ export default class BlockCommands {
         });
     }
 
+    /**
+     * The sibling `block` would swap places with when moved by `step`
+     * (-1 up, 1 down), or null. Editor UI is skipped.
+     */
+    neighbour(block, step) {
+        if (!this.live(block)) return null;
+        const key = step < 0 ? 'previousElementSibling' : 'nextElementSibling';
+        let el = block[key];
+        while (el && el.hasAttribute('data-redactix-ui')) el = el[key];
+        return el;
+    }
+
+    canMove(block, step) {
+        const other = this.neighbour(block, step);
+        if (!other) return false;
+        // The editor keeps an empty paragraph at the very end: moving below
+        // it would only leave a new one behind.
+        return !(step > 0 && other.parentElement === this.root && !other.nextElementSibling &&
+            other.tagName === 'P' && !other.textContent.trim() && !other.querySelector('img'));
+    }
+
+    /** Swap `block` with its neighbour (one undo step). */
+    move(block, step) {
+        if (!this.canMove(block, step)) return false;
+        const other = this.neighbour(block, step);
+        this.instance.transact(() => {
+            // Move the neighbour, not the block: the caret stays put.
+            const parent = block.parentNode;
+            const ref = step < 0 ? block.nextSibling : block;
+            if (parent.moveBefore) parent.moveBefore(other, ref); // keeps iframes loaded
+            else parent.insertBefore(other, ref);
+        });
+        return true;
+    }
+
     setPreset(block, newClass, presets) {
         if (!this.live(block)) return;
         this.instance.transact(() => applyPresetClass(block, newClass, presets));

@@ -22,7 +22,7 @@ export async function test(name, fn) {
         }
         document.querySelectorAll('textarea.redactix-test').forEach(t => t.remove());
         // Close anything left open.
-        document.querySelectorAll('.redactix-modal-overlay.is-open').forEach(o => o.classList.remove('is-open'));
+        document.querySelectorAll('dialog.redactix-modal-content[open]').forEach(d => d.close());
     }
 }
 

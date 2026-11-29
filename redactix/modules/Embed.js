@@ -2,7 +2,8 @@ import Module from '../core/Module.js';
 import Icons from '../ui/Icons.js';
 import { parseHtmlInert, sanitizeUrl, sanitizeIframeSrc, sanitizeIframeAllow, sanitizeIframeSandbox } from '../core/dom-utils.js';
 import { readCaption, writeCaption, cleanCaptionForSync, ensureEditButton, setOwnClass } from '../core/figure-utils.js';
-import { inputGroup, textareaGroup, statusLine } from '../ui/form-helpers.js';
+import { inputGroup, textareaGroup, statusLine, markInvalid } from '../ui/form-helpers.js';
+import { initRovingFocus } from '../ui/a11y.js';
 import { isKnownResizeOrigin, resolveResize, parseResizeMessage, withTwitchParent, RESIZE_MIN, RESIZE_MAX } from '../core/embed-protocol.js';
 
 // Padding-top ratios for the aspect-based layouts (see applyFrameLayout).
@@ -416,6 +417,8 @@ export default class Embed extends Module {
         // and loaded iframes, so what the editor writes is what survives
         // the next load.
         this.sanitizeIframe(iframe);
+        // An iframe needs a title to have an accessible name.
+        if (!iframe.getAttribute('title')) iframe.setAttribute('title', this.iframeTitle(built));
         // Critical layout written inline so the embed renders correctly
         // standalone — without depending on Redactix.css being loaded.
         this.applyFrameLayout(frame, built);
@@ -432,6 +435,17 @@ export default class Embed extends Module {
         // inline links / formatting added through the floating toolbar
         // survive a re-edit.
         writeCaption(figure, caption);
+    }
+
+    /** Accessible name of an embed's iframe: provider, or the custom host. */
+    iframeTitle(built) {
+        const provider = this.providers.find(p => p.name === built.providerName);
+        if (provider && provider.name !== 'custom') return provider.label;
+        try {
+            return new URL(built.iframeAttrs.src, location.href).hostname || 'Embed';
+        } catch (e) {
+            return 'Embed';
+        }
     }
 
     /**
@@ -538,11 +552,13 @@ export default class Embed extends Module {
         const tabUrl = this.makeTabButton(this.t('embed.tabUrl'), initial.mode !== 'custom');
         const tabCustom = this.makeTabButton(this.t('embed.tabCustom'), initial.mode === 'custom');
         tabs.append(tabUrl, tabCustom);
+        tabs.setAttribute('role', 'tablist');
+        tabs.setAttribute('aria-label', this.t('a11y.embedSource'));
         wrap.appendChild(tabs);
 
         // URL panel
         const urlPanel = document.createElement('div');
-        const urlGroup = inputGroup(this.t('embed.urlLabel'), 'text', initial.url, { placeholder: 'https://...' });
+        const urlGroup = inputGroup(this.t('embed.urlLabel'), 'text', initial.url, { placeholder: 'https://...', kind: 'url' });
         const urlInput = urlGroup.field;
         urlPanel.appendChild(urlGroup);
         const urlHint = document.createElement('div');
@@ -573,9 +589,20 @@ export default class Embed extends Module {
         wrap.append(urlPanel, customPanel, captionGroup, status);
 
         let mode = initial.mode || 'url';
+        const panelId = 'redactix-embed-panel-' + Math.random().toString(36).slice(2, 8);
+        [[tabUrl, urlPanel, 'url'], [tabCustom, customPanel, 'custom']].forEach(([tab, panel, key]) => {
+            tab.id = `${panelId}-${key}-tab`;
+            panel.id = `${panelId}-${key}`;
+            tab.setAttribute('aria-controls', panel.id);
+            panel.setAttribute('role', 'tabpanel');
+            panel.setAttribute('aria-labelledby', tab.id);
+        });
+
         const applyMode = () => {
             tabUrl.classList.toggle('is-active', mode === 'url');
             tabCustom.classList.toggle('is-active', mode === 'custom');
+            tabUrl.setAttribute('aria-selected', String(mode === 'url'));
+            tabCustom.setAttribute('aria-selected', String(mode === 'custom'));
             urlPanel.style.display = mode === 'url' ? '' : 'none';
             customPanel.style.display = mode === 'custom' ? '' : 'none';
             status.textContent = '';
@@ -591,6 +618,16 @@ export default class Embed extends Module {
             applyMode();
         });
         applyMode();
+        // Arrow keys move between the tabs and select (one tab stop).
+        initRovingFocus(tabs, {
+            kind: 'tablist',
+            onMove: (tab) => {
+                const next = tab === tabCustom ? 'custom' : 'url';
+                if (next === mode) return;
+                mode = next;
+                applyMode();
+            }
+        });
 
         return {
             element: wrap,
@@ -601,8 +638,7 @@ export default class Embed extends Module {
                 caption: captionInput.value
             }),
             showError: (text) => {
-                status.textContent = text;
-                (mode === 'custom' ? customGroup.field : urlInput).focus();
+                markInvalid(mode === 'custom' ? customGroup.field : urlInput, status, text);
             }
         };
     }
@@ -611,6 +647,8 @@ export default class Embed extends Module {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'redactix-embed-tab' + (active ? ' is-active' : '');
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', String(active));
         b.textContent = label;
         return b;
     }

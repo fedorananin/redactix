@@ -102,7 +102,9 @@ export function createUploadZone({ title, hint, accept, multiple = false, onFile
     input.type = 'file';
     input.accept = accept || '';
     input.multiple = !!multiple;
-    input.hidden = true;
+    // Visually hidden, not `hidden`: the input stays the keyboard's way to
+    // open the file picker.
+    input.className = 'redactix-visually-hidden';
     label.append(titleEl, hintEl, input);
 
     const status = document.createElement('div');
@@ -249,18 +251,23 @@ export function createBrowsePanel(o) {
     };
 
     const renderTile = (item, serverAllowsDelete) => {
+        // A tile holds two sibling buttons (choose, delete): interactive
+        // elements must not be nested.
         const tile = document.createElement('div');
         tile.className = 'redactix-browse-tile';
-        tile.tabIndex = 0;
-        tile.setAttribute('role', 'button');
         tile.title = item.filename + (item.size ? '\n' + item.size : '');
+        const choose = document.createElement('button');
+        choose.type = 'button';
+        choose.className = 'redactix-browse-pick';
+        choose.setAttribute('aria-label', [item.filename, item.size].filter(Boolean).join(', '));
+        tile.appendChild(choose);
         const preview = o.renderTile(item, (cb) => whenVisible(tile, cb));
-        if (preview) tile.appendChild(preview);
+        if (preview) choose.appendChild(preview);
 
         const info = document.createElement('div');
         info.className = 'redactix-browse-info';
         info.textContent = o.variant === 'video' && item.filename ? `${item.filename} · ${item.size}` : item.size;
-        tile.appendChild(info);
+        choose.appendChild(info);
 
         const pick = () => {
             o.onSelect(item);
@@ -273,14 +280,7 @@ export function createBrowsePanel(o) {
             element.replaceChildren(status(o.selectedText(item), 'success'));
             timer = setTimeout(close, 1500);
         };
-        tile.addEventListener('click', pick);
-        tile.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                e.stopPropagation(); // Enter must not also "save" the modal
-                pick();
-            }
-        });
+        choose.addEventListener('click', pick);
 
         if (o.allowDelete && serverAllowsDelete && o.deleteItem) {
             const del = document.createElement('button');

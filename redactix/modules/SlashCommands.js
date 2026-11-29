@@ -14,6 +14,8 @@ const LINE_BLOCK_SELECTOR = 'p, h1, h2, h3, h4, h5, h6, li';
  * Slash Commands Module
  * Notion-like "/" command menu for quick block insertion
  */
+let slashMenuCounter = 0;
+
 export default class SlashCommands extends Module {
     static moduleName = 'SlashCommands';
 
@@ -199,6 +201,8 @@ export default class SlashCommands extends Module {
         this.menu.className = 'redactix-slash-menu';
         this.menu.style.display = 'none';
         this.menu.setAttribute('role', 'listbox');
+        this.menu.setAttribute('aria-label', this.t('a11y.slashMenu'));
+        this.menu.id = 'redactix-slash-' + (++slashMenuCounter);
         this.instance.wrapper.appendChild(this.menu);
     }
 
@@ -360,7 +364,7 @@ export default class SlashCommands extends Module {
      * interpolated into markup; icons are the library's static SVGs.
      */
     renderMenu() {
-        this.menu.innerHTML = '';
+        this.menu.replaceChildren();
 
         if (this.filteredCommands.length === 0) {
             const empty = document.createElement('div');
@@ -374,9 +378,12 @@ export default class SlashCommands extends Module {
             const item = document.createElement('div');
             item.className = 'redactix-slash-item' + (index === this.selectedIndex ? ' selected' : '');
             item.setAttribute('role', 'option');
+            item.id = `${this.menu.id}-${cmd.id}`;
+            item.setAttribute('aria-selected', String(index === this.selectedIndex));
 
             const icon = document.createElement('div');
             icon.className = 'redactix-slash-icon';
+            icon.setAttribute('aria-hidden', 'true');
             icon.innerHTML = cmd.icon;
 
             const content = document.createElement('div');
@@ -417,7 +424,9 @@ export default class SlashCommands extends Module {
         const items = this.menu.querySelectorAll('.redactix-slash-item');
         items.forEach((item, index) => {
             item.classList.toggle('selected', index === this.selectedIndex);
+            item.setAttribute('aria-selected', String(index === this.selectedIndex));
         });
+        this.updateActiveDescendant();
 
         // Scroll selected item into view
         const selectedItem = items[this.selectedIndex];
@@ -572,7 +581,17 @@ export default class SlashCommands extends Module {
         if (!this.popEscape) {
             this.popEscape = pushEscapeLayer(() => this.closeMenu(), { scope: this.instance.wrapper });
         }
+        this.instance.editorEl.setAttribute('aria-controls', this.menu.id);
+        this.updateActiveDescendant();
         this.updateMenuPosition();
+    }
+
+    /** Focus stays in the editor; tell AT which option is highlighted. */
+    updateActiveDescendant() {
+        const editor = this.instance.editorEl;
+        const cmd = this.isOpen && this.filteredCommands[this.selectedIndex];
+        if (cmd) editor.setAttribute('aria-activedescendant', `${this.menu.id}-${cmd.id}`);
+        else editor.removeAttribute('aria-activedescendant');
     }
 
     /**
@@ -583,6 +602,8 @@ export default class SlashCommands extends Module {
         if (this.menu) this.menu.style.display = 'none';
         this.slashRange = null;
         this.selectedIndex = 0;
+        this.instance.editorEl.removeAttribute('aria-controls');
+        this.instance.editorEl.removeAttribute('aria-activedescendant');
         if (this.popEscape) {
             this.popEscape();
             this.popEscape = null;

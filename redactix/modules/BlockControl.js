@@ -3,7 +3,8 @@ import HandleLayer from './block-control/HandleLayer.js';
 import BlockMenu from './block-control/BlockMenu.js';
 import BlockCommands from './block-control/BlockCommands.js';
 import DragController from './block-control/DragController.js';
-import { resolveHover, probeRow } from './block-control/BlockResolver.js';
+import { resolveHover, probeRow, isListEl } from './block-control/BlockResolver.js';
+import { findHostChild, getContainerRule } from '../core/schema.js';
 
 /**
  * Block handles, block menu and block drag & drop.
@@ -78,6 +79,13 @@ export default class BlockControl extends Module {
 
         // Hover → handles. Coalesced to one resolve per animation frame.
         editor.addEventListener('mousemove', (e) => this.scheduleHover(e));
+
+        // Ctrl+/ (Cmd+/): the menu for the block holding the caret — the
+        // handles only appear on hover. e.code is layout-independent.
+        editor.addEventListener('keydown', (e) => {
+            if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.code !== 'Slash') return;
+            if (this.openMenuAtCaret()) e.preventDefault();
+        });
 
         // On touch devices there is no hover: show handles for the tapped block.
         if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
@@ -191,11 +199,12 @@ export default class BlockControl extends Module {
             this.hideMenu();
             return;
         }
-        this.openMenu(kind);
+        // detail 0: activated without a pointer (screen reader, voice).
+        this.openMenu(kind, { keyboard: e.detail === 0 });
     }
 
     /** Open the block menu for the target of handle `kind`. */
-    openMenu(kind = 'block') {
+    openMenu(kind = 'block', { keyboard = false } = {}) {
         const target = this.getTarget(kind);
         if (!target || !this.instance.editorEl.contains(target)) {
             this.clearHandles();
@@ -204,7 +213,52 @@ export default class BlockControl extends Module {
         this.activeHandle = kind;
         // Menu actions operate on currentBlock.
         this.currentBlock = target;
-        this.menu.open(target, this.handles.el(kind));
+        this.menu.open(target, this.handles.el(kind), { keyboard });
+    }
+
+    /**
+     * Keyboard entry point: the table menu inside a table cell, otherwise
+     * the block menu for the list item / block at the caret.
+     * @returns {boolean} whether a menu was opened.
+     */
+    openMenuAtCaret() {
+        const root = this.instance.editorEl;
+        const selection = window.getSelection();
+        if (!selection.rangeCount || !root.contains(selection.anchorNode)) return false;
+        const node = selection.anchorNode;
+        const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+
+        const cell = el.closest('td, th');
+        if (cell && root.contains(cell)) {
+            const table = this.getModule('Table');
+            if (table) {
+                table.openMenuForCell(cell);
+                return true;
+            }
+        }
+
+        let block = el.closest('li');
+        if (!block || !root.contains(block)) {
+            // Direct child of the innermost container (callout / quote body).
+            block = el;
+            while (block !== root && block.parentElement !== root && !getContainerRule(block.parentElement)) {
+                block = block.parentElement;
+            }
+            if (block === root || block.matches('figcaption')) {
+                const point = findHostChild(node, root);
+                block = point && point.block.nodeType === Node.ELEMENT_NODE ? point.block : null;
+            }
+        }
+        // A callout / quote body itself is not a block — its container is.
+        if (block && block.tagName === 'BLOCKQUOTE') block = block.closest('figure.quote-card') || block;
+        if (!block) return false;
+
+        this.clearHandles();
+        this.currentBlock = block;
+        this.currentList = block.tagName === 'LI' ? block.parentElement : (isListEl(block) ? block : null);
+        this.activeHandle = 'block';
+        this.menu.open(block, block, { keyboard: true });
+        return true;
     }
 
     /** Kept for compatibility: opens the menu for currentBlock. */
@@ -250,5 +304,9 @@ export default class BlockControl extends Module {
 
     setPresetClass(newClass, presets) {
         this.commands.setPreset(this.currentBlock, newClass, presets);
+    }
+
+    moveBlock(step) {
+        if (this.commands.move(this.currentBlock, step)) this.handles.hideAll();
     }
 }

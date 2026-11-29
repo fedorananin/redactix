@@ -6,7 +6,7 @@ import { getContainerRule, findHostChild, getEditingContext, isBlockLike, TEXT_B
 const PASTE_EXTRA_FORBIDDEN = ['iframe', 'video', 'audio', 'source', 'track', 'colgroup', 'canvas', 'map', 'area', 'dialog'];
 
 // Attributes kept on pasted elements (URL / rel / target are filtered below).
-const PASTE_ALLOWED_ATTRIBUTES = ['href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'rel', 'target', 'download'];
+const PASTE_ALLOWED_ATTRIBUTES = ['href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'scope', 'rel', 'target', 'download'];
 
 const BLOCK_SELECTOR = 'p, h1, h2, h3, h4, h5, h6, blockquote, aside, figure, pre, table, ul, ol, hr, div';
 
@@ -747,7 +747,7 @@ export default class Editor {
                         }
                     }
                 });
-                li.innerHTML = '';
+                li.replaceChildren();
                 li.appendChild(fragment);
             }
         });

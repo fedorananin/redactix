@@ -187,6 +187,8 @@ export default class Callout extends Module {
         input.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                // Enter that confirms an IME candidate is not a commit.
+                if (e.isComposing || e.keyCode === 229) return;
                 state.commit();
             }
         });

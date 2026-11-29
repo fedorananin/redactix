@@ -91,6 +91,8 @@ export default class FindReplace extends Module {
         this.isOpen = true;
         this.createPanel();
         this.instance.wrapper.appendChild(this.panel);
+        // Non-modal: the page stays usable while searching.
+        this.panel.show();
 
         // Escape closes the panel — but only when pressed inside this
         // editor; Escape elsewhere on the page is none of our business.
@@ -148,13 +150,15 @@ export default class FindReplace extends Module {
     }
 
     createPanel() {
-        this.panel = document.createElement('div');
+        this.panel = document.createElement('dialog');
         this.panel.className = 'redactix-find-panel';
+        this.panel.setAttribute('aria-label', this.t('a11y.findPanel'));
 
         this.panel.innerHTML = `
+            <search>
             <div class="redactix-find-row">
-                <input type="text" class="redactix-find-input">
-                <span class="redactix-find-count"></span>
+                <input type="text" class="redactix-find-input" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                <span class="redactix-find-count" role="status"></span>
                 <button type="button" class="redactix-find-btn" data-action="prev">
                     ${Icons.chevronUp}
                 </button>
@@ -166,10 +170,11 @@ export default class FindReplace extends Module {
                 </button>
             </div>
             <div class="redactix-replace-row">
-                <input type="text" class="redactix-replace-input">
+                <input type="text" class="redactix-replace-input" autocomplete="off">
                 <button type="button" class="redactix-find-btn redactix-replace-btn" data-action="replace"></button>
                 <button type="button" class="redactix-find-btn redactix-replace-btn" data-action="replaceAll"></button>
             </div>
+            </search>
         `;
 
         // Translated strings are set as properties, never interpolated
@@ -178,6 +183,9 @@ export default class FindReplace extends Module {
         const replaceInput = this.panel.querySelector('.redactix-replace-input');
         searchInput.placeholder = this.t('findReplace.findPlaceholder');
         replaceInput.placeholder = this.t('findReplace.replacePlaceholder');
+        // A placeholder is not a label.
+        searchInput.setAttribute('aria-label', this.t('a11y.findField'));
+        replaceInput.setAttribute('aria-label', this.t('a11y.replaceField'));
         const setBtn = (action, title, text) => {
             const btn = this.panel.querySelector(`[data-action="${action}"]`);
             btn.title = title;
@@ -195,7 +203,7 @@ export default class FindReplace extends Module {
         searchInput.addEventListener('input', () => this.scheduleSearch());
 
         searchInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.isComposing) {
+            if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
                 e.preventDefault();
                 this.flushSearch();
                 if (e.shiftKey) {
@@ -211,7 +219,7 @@ export default class FindReplace extends Module {
         });
 
         replaceInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.isComposing) {
+            if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
                 e.preventDefault();
                 this.flushSearch();
                 if (e.shiftKey) {
@@ -419,7 +427,8 @@ export default class FindReplace extends Module {
             const match = this.currentMatches[this.currentIndex];
             if (match.element && match.element.isConnected) {
                 match.element.classList.add(CURRENT_CLASS);
-                match.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                match.element.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
             }
         }
 

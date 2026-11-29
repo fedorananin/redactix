@@ -78,7 +78,10 @@ export default class BlockGap extends Module {
         this.button.type = 'button';
         this.button.className = 'redactix-gap-button';
         this.button.title = this.t('blockGap.insertBlock');
-        this.button.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+        this.button.setAttribute('aria-label', this.t('blockGap.insertBlock'));
+        // Pointer affordance only: Enter does the same from the keyboard.
+        this.button.tabIndex = -1;
+        this.button.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
 
         // mousedown (not click) — same trick as toolbar buttons, keeps the
         // click from blurring the editor and stealing the live selection.
@@ -115,8 +118,7 @@ export default class BlockGap extends Module {
     /** @param {{ target: Element, x: number, y: number }} e */
     onMouseMove(e) {
         // Nothing while a modal is open or a block is being dragged.
-        if (this.instance.isDraggingBlock ||
-            this.instance.wrapper.querySelector('.redactix-modal-overlay.is-open')) {
+        if (this.instance.isDraggingBlock || this.instance.modal.isOpen) {
             this.hide();
             return;
         }

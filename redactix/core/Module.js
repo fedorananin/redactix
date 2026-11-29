@@ -95,7 +95,7 @@ export default class Module {
      * @returns {HTMLElement} The created message element.
      */
     setStatusMessage(container, text, cssText = '') {
-        container.innerHTML = '';
+        container.replaceChildren();
         const msg = document.createElement('div');
         if (cssText) msg.style.cssText = cssText;
         msg.textContent = text;

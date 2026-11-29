@@ -2,25 +2,29 @@ import { pushEscapeLayer } from '../core/layers.js';
 
 let modalIdCounter = 0;
 
+// `closedby` gives light dismiss natively; elsewhere it is emulated below.
+const HAS_CLOSEDBY = typeof HTMLDialogElement === 'function' && 'closedBy' in HTMLDialogElement.prototype;
+
 export default class Modal {
     constructor(wrapper = null, instance = null) {
-        this.overlay = null;
-        this.container = null;
+        this.container = null; // the <dialog> element itself
         this.onSave = null;
         this.onClose = null;
         this.wrapper = wrapper; // Reference to redactix-wrapper for theme classes
         this.instance = instance; // Reference to RedactixInstance for i18n
         this._popEscape = null;
         this._returnFocus = null;
-        this._pointerDownTarget = null;
+        this._pressedOutside = false;
         this._closeListeners = [];
         this.isOpen = false;
         this.render();
 
-        // If the instance is destroyed with an open modal — release the
-        // Escape layer.
+        // If the instance is destroyed with an open modal — leave the top
+        // layer and release the Escape layer.
         if (instance && instance.onDestroy) {
             instance.onDestroy(() => {
+                this.isOpen = false;
+                if (this.container.open) this.container.close();
                 if (this._popEscape) {
                     this._popEscape();
                     this._popEscape = null;
@@ -39,69 +43,68 @@ export default class Modal {
     }
 
     render() {
-        this.overlay = document.createElement('div');
-        this.overlay.className = 'redactix-modal-overlay';
-        // display: none is now in CSS by default
-
-        this.container = document.createElement('div');
+        // A native modal <dialog>: the browser renders it in the top layer,
+        // makes the rest of the page inert (no hand-written focus trap) and
+        // dims it through ::backdrop.
+        this.container = document.createElement('dialog');
         this.container.className = 'redactix-modal-content';
-        this.container.setAttribute('role', 'dialog');
-        this.container.setAttribute('aria-modal', 'true');
+        this.container.setAttribute('closedby', 'any');
         this.titleId = 'redactix-modal-title-' + (++modalIdCounter);
         this.container.setAttribute('aria-labelledby', this.titleId);
 
-        this.overlay.appendChild(this.container);
-
         // Append to wrapper if available (inherits CSS variables), otherwise to body
-        if (this.wrapper) {
-            this.wrapper.appendChild(this.overlay);
-        } else {
-            document.body.appendChild(this.overlay);
-        }
+        (this.wrapper || document.body).appendChild(this.container);
 
-        // Close on background click — but only when the press also started
-        // on the background. Selecting text in a field and releasing the
-        // mouse over the overlay used to close the modal and lose the input.
-        this.overlay.addEventListener('mousedown', (e) => {
-            this._pointerDownTarget = e.target;
+        // Close requests from the browser (light dismiss, Android back
+        // gesture) go through close() so onClose always runs.
+        this.container.addEventListener('cancel', (e) => {
+            if (e.target !== this.container) return; // e.g. a file input's own cancel
+            e.preventDefault();
+            this.close();
         });
-        this.overlay.addEventListener('click', (e) => {
-            if (e.target === this.overlay && this._pointerDownTarget === this.overlay) this.close();
-            this._pointerDownTarget = null;
+        // The browser may close the dialog regardless (a repeated close
+        // request without a user gesture): keep our state in step. The event
+        // is asynchronous, so ignore it if another modal is open by now.
+        this.container.addEventListener('close', () => {
+            if (this.isOpen && !this.container.open) this.close();
         });
+
+        if (!HAS_CLOSEDBY) this.emulateLightDismiss();
 
         this.container.addEventListener('keydown', (e) => this.onKeyDown(e));
+    }
+
+    /**
+     * Click outside to close, for browsers without `closedby`. Both the
+     * press and the release must be outside: selecting text in a field and
+     * releasing over the backdrop must not lose the input.
+     */
+    emulateLightDismiss() {
+        const outside = (e) => {
+            const r = this.container.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        this.container.addEventListener('pointerdown', (e) => {
+            this._pressedOutside = e.target === this.container && outside(e);
+        });
+        this.container.addEventListener('pointerup', (e) => {
+            if (this._pressedOutside && outside(e)) this.close();
+            this._pressedOutside = false;
+        });
     }
 
     onKeyDown(e) {
         // Enter in a single-line field = Save. Without this, Enter triggered
         // implicit submission of the host page's <form> (the editor usually
         // lives inside one).
-        if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 &&
+            !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
             const t = e.target;
             const isSingleLine = t && t.tagName === 'INPUT' &&
                 !['button', 'submit', 'reset', 'file', 'checkbox', 'radio'].includes((t.type || '').toLowerCase());
             if (isSingleLine) {
                 e.preventDefault();
                 this.save();
-                return;
-            }
-        }
-
-        // Keep Tab focus inside the dialog.
-        if (e.key === 'Tab') {
-            const focusables = Array.from(this.container.querySelectorAll(
-                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-            )).filter(el => !el.disabled && el.offsetParent !== null);
-            if (focusables.length === 0) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
             }
         }
     }
@@ -127,13 +130,13 @@ export default class Modal {
         this.onClose = onClose;
         this.isOpen = true;
 
-        this.container.innerHTML = '';
+        this.container.replaceChildren();
 
         // Header
-        const header = document.createElement('h3');
+        const header = document.createElement('h1');
+        header.className = 'redactix-modal-title';
         header.id = this.titleId;
         header.textContent = title;
-        header.style.marginTop = '0';
         this.container.appendChild(header);
 
         // Body
@@ -173,7 +176,7 @@ export default class Modal {
         footer.appendChild(rightButtons);
         this.container.appendChild(footer);
 
-        this.overlay.classList.add('is-open');
+        if (!this.container.open) this.container.showModal();
 
         // Close on Escape — topmost layer only (doesn't also close
         // fullscreen or the find panel underneath).
@@ -240,8 +243,8 @@ export default class Modal {
     close({ restoreFocus = true } = {}) {
         if (!this.isOpen) return;
         this.isOpen = false;
-        this.overlay.classList.remove('is-open');
-        this.container.innerHTML = '';
+        if (this.container.open) this.container.close();
+        this.container.replaceChildren();
         this.saveBtn = null;
 
         if (this._popEscape) {
@@ -271,7 +274,7 @@ export default class Modal {
         this._returnFocus = null;
         if (restoreFocus && ret && ret.isConnected && typeof ret.focus === 'function') {
             const active = document.activeElement;
-            if (!active || active === document.body || this.overlay.contains(active)) {
+            if (!active || active === document.body || this.container.contains(active)) {
                 try { ret.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
             }
         }

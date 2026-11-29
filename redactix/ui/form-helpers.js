@@ -18,11 +18,45 @@ function makeLabel(text, forId) {
 }
 
 /**
+ * Hints for fields holding a URL, file name or other identifier: no
+ * autocorrect / capitalisation / spellcheck, URL keyboard on touch devices.
+ * The type stays "text" so relative URLs are accepted.
+ */
+export function markAsIdentifier(input, { url = false } = {}) {
+    input.setAttribute('autocapitalize', 'none');
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('autocomplete', 'off');
+    input.spellcheck = false;
+    if (url) input.inputMode = 'url';
+    return input;
+}
+
+/**
+ * Show a validation error so that it is announced too: the field is flagged
+ * aria-invalid, described by the status line and focused. Editing the field
+ * clears all of it.
+ */
+export function markInvalid(field, status, message) {
+    status.textContent = message;
+    if (!field) return;
+    if (!status.id) status.id = nextId();
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', status.id);
+    field.addEventListener('input', () => {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+        status.textContent = '';
+    }, { once: true });
+    field.focus();
+}
+
+/**
  * <div><label/><input/></div>
+ * `kind`: 'url' for URL fields, 'id' for identifiers (class names, ids …).
  * @returns {HTMLDivElement} group; the input is group.querySelector('input')
  *          and also exposed as group.field.
  */
-export function inputGroup(labelText, type = 'text', value = '', { placeholder = '' } = {}) {
+export function inputGroup(labelText, type = 'text', value = '', { placeholder = '', kind = '' } = {}) {
     const div = document.createElement('div');
     div.className = 'redactix-form-group';
     const input = document.createElement('input');
@@ -30,6 +64,8 @@ export function inputGroup(labelText, type = 'text', value = '', { placeholder =
     input.type = type;
     input.value = value == null ? '' : value;
     if (placeholder) input.placeholder = placeholder;
+    if (kind) markAsIdentifier(input, { url: kind === 'url' });
+    input.enterKeyHint = 'done';
     div.append(makeLabel(labelText, input.id), input);
     div.field = input;
     return div;
@@ -95,7 +131,7 @@ export function checkbox(labelText, checked = false) {
 export function linkFields({ urlLabel, blankLabel, nofollowLabel, url = '', blank = false, nofollow = false, placeholder = 'https://' }) {
     const element = document.createElement('div');
     element.className = 'redactix-link-fields';
-    const urlGroup = inputGroup(urlLabel, 'text', url, { placeholder });
+    const urlGroup = inputGroup(urlLabel, 'text', url, { placeholder, kind: 'url' });
     const row = document.createElement('div');
     row.className = 'redactix-checkbox-row';
     const blankBox = checkbox(blankLabel, blank);

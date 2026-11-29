@@ -4,7 +4,7 @@ import { sanitizeUrl } from '../core/dom-utils.js';
 import { upload, errorMessage } from '../core/media-client.js';
 import { readCaption, writeCaption, cleanCaptionForSync, ensureEditButton, setOwnClass } from '../core/figure-utils.js';
 import { createUploadPlaceholder, setPlaceholderLabel, showPlaceholderError, createUploadZone, createOrDivider, createMediaBrowsePanel } from '../ui/media-ui.js';
-import { inputGroup, selectGroup, statusLine } from '../ui/form-helpers.js';
+import { inputGroup, selectGroup, statusLine, markInvalid } from '../ui/form-helpers.js';
 
 const ASPECTS = ['auto', '16:9', '4:3', '1:1', '9:16'];
 const ASPECT_STYLE = {
@@ -250,7 +250,7 @@ export default class Video extends Module {
         let pendingUploads = 0;
         let browsePanel = null;
 
-        const urlGroup = inputGroup(t('video.url') + ' *', 'text', initial.url, { placeholder: 'https://example.com/video.mp4' });
+        const urlGroup = inputGroup(t('video.url') + ' *', 'text', initial.url, { placeholder: 'https://example.com/video.mp4', kind: 'url' });
         urlGroup.classList.add('redactix-modal-full-width');
         const urlInput = urlGroup.field;
 
@@ -344,8 +344,7 @@ export default class Video extends Module {
                 }
                 const url = urlInput.value.trim();
                 if (!url || !safeVideoSrc(url)) {
-                    status.textContent = t('video.invalidUrl');
-                    urlInput.focus();
+                    markInvalid(urlInput, status, t('video.invalidUrl'));
                     return false;
                 }
                 const values = { url, aspect: aspectSelect.value, caption: captionInput.value };

@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="Redactix: a zero-dependency vanilla JavaScript WYSIWYG editor with a Notion-like experience and clean HTML output.">
     <title>Redactix - Modern WYSIWYG Editor</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="/redactix/Redactix.css">
@@ -15,6 +17,7 @@
         }
 
         :root {
+            color-scheme: light;
             --landing-primary: #2563eb;
             --landing-primary-dark: #1d4ed8;
             --landing-text: #1f2937;
@@ -75,7 +78,7 @@
             font-size: 1em;
             font-weight: 600;
             text-decoration: none;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
             cursor: pointer;
             border: none;
         }
@@ -146,7 +149,7 @@
             border: 1px solid var(--landing-border);
             border-radius: 12px;
             padding: 30px;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         }
 
         .section-alt .feature-card {
@@ -369,8 +372,10 @@
 
         /* Language card clickable */
         .lang-card {
+            font: inherit;
+            color: inherit;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         }
 
         .lang-card:hover {
@@ -577,7 +582,7 @@
             color: white;
             text-decoration: none;
             font-weight: 500;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         }
 
         .author-link:hover {
@@ -666,28 +671,57 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        :where(a, button):focus-visible {
+            outline: 3px solid var(--landing-primary);
+            outline-offset: 3px;
+        }
+
+        :where(.hero, .author-section, .footer) :where(a):focus-visible {
+            outline-color: #fff;
+        }
+
+        h1, h2, h3, h4 {
+            text-wrap: balance;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            html {
+                scroll-behavior: smooth;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .btn, .feature-card, .lang-card, .author-link {
+                transition-property: background-color, border-color, box-shadow;
+            }
+
+            .btn:hover, .feature-card:hover, .lang-card:hover, .author-link:hover {
+                transform: none;
+            }
+        }
     </style>
 </head>
 
 <body>
 
     <!-- Hero Section -->
-    <section class="hero">
+    <header class="hero">
         <div class="hero-content">
-            <img src="favicon.svg" style="width:100%;max-width:128px; filter: brightness(0) invert(1);">
+            <img src="favicon.svg" alt="" width="128" height="128" style="max-width:100%;height:auto; filter: brightness(0) invert(1);">
             <h1>Redactix</h1>
             <p class="hero-tagline">Modern WYSIWYG editor for content creators. Notion-like experience.<br>Slash
                 commands, floating toolbar, clean HTML output. Zero dependencies.<br><b>Compatible with everything that
                     can work with a plain &lt;textarea&gt;.</b></p>
             <div class="hero-buttons">
                 <a href="#demo" class="btn btn-primary">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
                     Try Demo
                 </a>
                 <a href="https://github.com/fedorananin/redactix" class="btn btn-secondary" target="_blank">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path
                             d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                     </svg>
@@ -695,7 +729,9 @@
                 </a>
             </div>
         </div>
-    </section>
+    </header>
+
+    <main>
 
     <!-- Features Section -->
     <section class="section">
@@ -706,53 +742,53 @@
 
             <div class="features-grid">
                 <div class="feature-card">
-                    <div class="feature-icon">&#9997;</div>
+                    <div class="feature-icon" aria-hidden="true">&#9997;</div>
                     <h3>Rich Text Formatting</h3>
                     <p>Bold, italic, underline, strikethrough, inline code, spoilers, and text highlighting with a
                         floating toolbar.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128221;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128221;</div>
                     <h3>Slash Commands</h3>
                     <p>Type <code>/</code> to open command menu. Insert headings, lists, images, tables, and more. Just
                         like Notion.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128195;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128195;</div>
                     <h3>Block Controls</h3>
                     <p>Drag-and-drop blocks, transform types, duplicate, delete. Full control with the handle menu.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#10133;</div>
+                    <div class="feature-icon" aria-hidden="true">&#10133;</div>
                     <h3>Block Gap Insert</h3>
                     <p>Hover the gap between two blocks to get a "+" handle — click to drop a fresh paragraph right
                         there. Toggle off via <code>gapInsertHandle: false</code>.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128202;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128202;</div>
                     <h3>Tables</h3>
                     <p>Insert and edit tables with context menus for rows, columns, and header management.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#127912;</div>
+                    <div class="feature-icon" aria-hidden="true">&#127912;</div>
                     <h3>Images</h3>
                     <p>Drag & drop, paste, or upload images. Full control over alt, title, srcset, and captions.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#127909;</div>
+                    <div class="feature-icon" aria-hidden="true">&#127909;</div>
                     <h3>Universal Embeds</h3>
                     <p>One <code>/embed</code> for YouTube, Spotify, X, Instagram, TikTok, Reddit and more — provider
                         auto-detected from the URL. Custom HTML tab for niche iframes.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#127916;</div>
+                    <div class="feature-icon" aria-hidden="true">&#127916;</div>
                     <h3>Native Video</h3>
                     <p>Insert by URL out of the box. Provide <code>videoUploadUrl</code> to also accept MP4 / WebM /
                         MOV file uploads. Renders as a real <code>&lt;figure&gt;&lt;video controls&gt;</code> with a
@@ -760,7 +796,7 @@
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#127748;</div>
+                    <div class="feature-icon" aria-hidden="true">&#127748;</div>
                     <h3>Photo Galleries</h3>
                     <p>Multiple images grouped under one <code>&lt;figure&gt;</code> with a single shared caption.
                         Drag-to-reorder in the modal, per-image alt and optional link. Same upload pipeline as single
@@ -768,44 +804,44 @@
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128187;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128187;</div>
                     <h3>Code Blocks</h3>
                     <p>Syntax-highlighted code blocks with language selection. Click to edit in a dedicated modal.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128161;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128161;</div>
                     <h3>Callouts & Quotes</h3>
                     <p>Styled callout boxes (info, warning, danger, success) with optional emoji, and quote presets for
                         visual variety.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128269;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128269;</div>
                     <h3>Find & Replace</h3>
                     <p>Search through content with highlighting, navigate matches, and replace text globally.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128196;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128196;</div>
                     <h3>Clean HTML Output</h3>
                     <p>Semantic HTML without inline styles or unnecessary attributes. Perfect for CMS integration.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#9850;</div>
+                    <div class="feature-icon" aria-hidden="true">&#9850;</div>
                     <h3>Smart Paste</h3>
                     <p>Paste from Google Docs, Word, or any source. Formatting is preserved, junk is removed.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128260;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128260;</div>
                     <h3>Undo/Redo History</h3>
                     <p>Full history stack with Ctrl+Z and Ctrl+Y support. Never lose your changes.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#9974;</div>
+                    <div class="feature-icon" aria-hidden="true">&#9974;</div>
                     <h3>Fullscreen Mode</h3>
                     <p>Distraction-free writing with fullscreen toggle. Focus on your content.</p>
                 </div>
@@ -889,6 +925,11 @@
                         <td>Find</td>
                         <td>Open find & replace panel</td>
                     </tr>
+                    <tr>
+                        <td><code>Ctrl+/</code></td>
+                        <td>Block Menu</td>
+                        <td>Menu for the block (or table cell) at the caret, including Move up / Move down</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -902,13 +943,13 @@
 
             <div class="demo-wrapper">
                 <div class="demo-header">
-                    <span class="demo-dot demo-dot-red"></span>
-                    <span class="demo-dot demo-dot-yellow"></span>
-                    <span class="demo-dot demo-dot-green"></span>
+                    <span class="demo-dot demo-dot-red" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-yellow" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-green" aria-hidden="true"></span>
                 </div>
                 <div class="demo-content">
                     <textarea
-                        class="redactix-full"><h1>Welcome to Redactix!</h1><p>This is a <b>modern</b> WYSIWYG editor with Notion-like experience. Select text to see the <i>floating toolbar</i> with formatting options including <code>inline code</code>, <span class="spoiler">spoilers</span> and <mark>text highlighting</mark>.</p><h2>Text Formatting</h2><p>The editor supports <b>bold</b>, <i>italic</i>, <u>underline</u>, <s>strikethrough</s> text. Also <code>inline code</code> for technical terms, <span class="spoiler">spoilers for hidden content</span> and <mark>highlighting important fragments</mark>.</p><p>Links can have <a href="https://example.com" title="Example link" target="_blank" rel="nofollow">title and rel attributes</a>.</p><h2>Lists</h2><ul><li>Unordered list item</li><li>Drag items to reorder</li><li>Click the handle for menu options</li></ul><ol><li>Ordered list item</li><li>Convert via context menu</li><li>Or type <code>1. </code> at line start</li></ol><h2>Blockquotes</h2><figure class="quote-card"><blockquote><p>Standard quote created via block menu or by typing <code>> </code> at the start of a line. Click the handle on the left to choose a quote style, add a caption, or attach an author photo.</p></blockquote></figure><figure class="quote-card"><blockquote><p>Quotes can hold multiple paragraphs, headings and lists.</p><p>You can keep going with another paragraph here.</p></blockquote><figcaption><span>— Source name</span></figcaption></figure><figure class="quote-card big"><blockquote><p>Large quote — perfect for highlighting key thoughts or article epigraphs.</p></blockquote><figcaption><img src="/uploads/cat.jpg" alt="Author portrait"><span>— <a href="https://example.com" rel="author">Demo Author</a></span></figcaption></figure><h2>Callout Blocks</h2><p>Callout is a block for important information with different styles. Click the handle on the left to select a preset or add an emoji:</p><aside>Standard callout without a class — gray, neutral.</aside><aside data-emoji="💡" class="information"><p>Information block — for helpful tips and additional info. Callouts can hold multiple blocks: paragraphs, headings, lists and dividers.</p><h3>Inner heading</h3><ul><li>First bullet</li><li>Second bullet</li></ul><hr><p>Click the emoji on the left to change it.</p></aside><aside class="warning">Warning — for important notices that need attention.</aside><aside data-emoji="🔥" class="danger">Danger — for critical warnings and errors.</aside><aside class="success">Success — for positive results and confirmations.</aside><h2>Images</h2><p>Click on an image to edit its settings:</p><figure><img src="/uploads/cat.jpg" alt="Demo image"><figcaption>Image caption — click to edit</figcaption></figure><h2>Photo Gallery</h2><p>Use <code>/gallery</code> to drop multiple images under one shared <code>&amp;lt;figure&amp;gt;</code>. Drag rows in the modal to reorder, per-image alt + optional link.</p><figure class="redactix-gallery"><div class="redactix-gallery-grid"><img src="/uploads/cat.jpg" alt=""><img src="/uploads/default.jpg" alt=""><img src="/uploads/cat.jpg" alt=""></div><figcaption>Shared caption — supports inline formatting like <b>bold</b> or <a href="https://example.com">links</a>.</figcaption></figure><h2>Native Video</h2><p>The <code>/video</code> command wraps a real <code>&amp;lt;video controls&amp;gt;</code> in a <code>&amp;lt;figure&amp;gt;</code> with an optional caption and a chosen aspect ratio. URL inserts work out of the box; provide <code>videoUploadUrl</code> to also accept file uploads. No autoplay, no muted — readers get full native controls.</p><figure class="redactix-video" data-aspect="16:9"><video src="/uploads/default.mp4" controls preload="metadata" style="aspect-ratio:16 / 9"></video><figcaption>Native HTML5 video — chosen aspect ratio is written inline so the player keeps its shape on the production site.</figcaption></figure><h2>Code Blocks</h2><p>For technical articles and tutorials:</p><pre><code class="language-javascript">// JavaScript example
+                        class="redactix-full" aria-label="Full editor demo"><h1>Welcome to Redactix!</h1><p>This is a <b>modern</b> WYSIWYG editor with Notion-like experience. Select text to see the <i>floating toolbar</i> with formatting options including <code>inline code</code>, <span class="spoiler">spoilers</span> and <mark>text highlighting</mark>.</p><h2>Text Formatting</h2><p>The editor supports <b>bold</b>, <i>italic</i>, <u>underline</u>, <s>strikethrough</s> text. Also <code>inline code</code> for technical terms, <span class="spoiler">spoilers for hidden content</span> and <mark>highlighting important fragments</mark>.</p><p>Links can have <a href="https://example.com" title="Example link" target="_blank" rel="nofollow">title and rel attributes</a>.</p><h2>Lists</h2><ul><li>Unordered list item</li><li>Drag items to reorder</li><li>Click the handle for menu options</li></ul><ol><li>Ordered list item</li><li>Convert via context menu</li><li>Or type <code>1. </code> at line start</li></ol><h2>Blockquotes</h2><figure class="quote-card"><blockquote><p>Standard quote created via block menu or by typing <code>> </code> at the start of a line. Click the handle on the left to choose a quote style, add a caption, or attach an author photo.</p></blockquote></figure><figure class="quote-card"><blockquote><p>Quotes can hold multiple paragraphs, headings and lists.</p><p>You can keep going with another paragraph here.</p></blockquote><figcaption><span>— Source name</span></figcaption></figure><figure class="quote-card big"><blockquote><p>Large quote — perfect for highlighting key thoughts or article epigraphs.</p></blockquote><figcaption><img src="/uploads/cat.jpg" alt="Author portrait"><span>— <a href="https://example.com" rel="author">Demo Author</a></span></figcaption></figure><h2>Callout Blocks</h2><p>Callout is a block for important information with different styles. Click the handle on the left to select a preset or add an emoji:</p><aside>Standard callout without a class — gray, neutral.</aside><aside data-emoji="💡" class="information"><p>Information block — for helpful tips and additional info. Callouts can hold multiple blocks: paragraphs, headings, lists and dividers.</p><h3>Inner heading</h3><ul><li>First bullet</li><li>Second bullet</li></ul><hr><p>Click the emoji on the left to change it.</p></aside><aside class="warning">Warning — for important notices that need attention.</aside><aside data-emoji="🔥" class="danger">Danger — for critical warnings and errors.</aside><aside class="success">Success — for positive results and confirmations.</aside><h2>Images</h2><p>Click on an image to edit its settings:</p><figure><img src="/uploads/cat.jpg" alt="Demo image"><figcaption>Image caption — click to edit</figcaption></figure><h2>Photo Gallery</h2><p>Use <code>/gallery</code> to drop multiple images under one shared <code>&amp;lt;figure&amp;gt;</code>. Drag rows in the modal to reorder, per-image alt + optional link.</p><figure class="redactix-gallery"><div class="redactix-gallery-grid"><img src="/uploads/cat.jpg" alt=""><img src="/uploads/default.jpg" alt=""><img src="/uploads/cat.jpg" alt=""></div><figcaption>Shared caption — supports inline formatting like <b>bold</b> or <a href="https://example.com">links</a>.</figcaption></figure><h2>Native Video</h2><p>The <code>/video</code> command wraps a real <code>&amp;lt;video controls&amp;gt;</code> in a <code>&amp;lt;figure&amp;gt;</code> with an optional caption and a chosen aspect ratio. URL inserts work out of the box; provide <code>videoUploadUrl</code> to also accept file uploads. No autoplay, no muted — readers get full native controls.</p><figure class="redactix-video" data-aspect="16:9"><video src="/uploads/default.mp4" controls preload="metadata" style="aspect-ratio:16 / 9"></video><figcaption>Native HTML5 video — chosen aspect ratio is written inline so the player keeps its shape on the production site.</figcaption></figure><h2>Code Blocks</h2><p>For technical articles and tutorials:</p><pre><code class="language-javascript">// JavaScript example
 function greet(name) {
     console.log(`Hello, ${name}!`);
     return true;
@@ -925,13 +966,13 @@ greet('World');</code></pre><h2>Tables</h2><p>Hover over the table to see contro
 
             <div class="demo-wrapper">
                 <div class="demo-header">
-                    <span class="demo-dot demo-dot-red"></span>
-                    <span class="demo-dot demo-dot-yellow"></span>
-                    <span class="demo-dot demo-dot-green"></span>
+                    <span class="demo-dot demo-dot-red" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-yellow" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-green" aria-hidden="true"></span>
                 </div>
                 <div class="demo-content">
                     <textarea
-                        class="redactix-lite"><p>This is <b>lite mode</b> - a simplified version of the editor perfect for comment forms and forums.</p><p>Features removed in lite mode:</p><ul><li>No fullscreen, HTML mode, or find/replace buttons</li><li>No image uploads - only URL-based images allowed</li><li>All links are automatically nofollow</li><li>No advanced attributes editing (classes, IDs)</li><li>Simplified image dialog - just URL and alt text</li></ul><p>All basic formatting still works: <b>bold</b>, <i>italic</i>, <u>underline</u>, <code>code</code>, and <a href="https://example.com" rel="nofollow">links</a>.</p></textarea>
+                        class="redactix-lite" aria-label="Lite mode editor demo"><p>This is <b>lite mode</b> - a simplified version of the editor perfect for comment forms and forums.</p><p>Features removed in lite mode:</p><ul><li>No fullscreen, HTML mode, or find/replace buttons</li><li>No image uploads - only URL-based images allowed</li><li>All links are automatically nofollow</li><li>No advanced attributes editing (classes, IDs)</li><li>Simplified image dialog - just URL and alt text</li></ul><p>All basic formatting still works: <b>bold</b>, <i>italic</i>, <u>underline</u>, <code>code</code>, and <a href="https://example.com" rel="nofollow">links</a>.</p></textarea>
                 </div>
             </div>
 
@@ -939,32 +980,32 @@ greet('World');</code></pre><h2>Tables</h2><p>Hover over the table to see contro
             <h3 style="margin-top: 50px; margin-bottom: 15px;">Localization</h3>
             <p style="color: var(--landing-text-muted); margin-bottom: 20px;">Redactix ships with English and Russian out of the box, but the editor is fully ready for any other language — including RTL ones such as Arabic or Hebrew. To add a locale, copy <a href="redactix/i18n/en.js"><code>redactix/i18n/en.js</code></a>, translate the strings, and import it from <a href="redactix/i18n/index.js"><code>redactix/i18n/index.js</code></a> (add the code to <code>rtlLocales</code> if it's right-to-left). Translate the file yourself or hand it to an AI agent — one prompt is enough.</p>
 
-            <div id="lang-cards"
+            <div id="lang-cards" role="group" aria-label="Editor language"
                 style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 30px;">
-                <div class="config-item lang-card active" data-locale="en"
+                <button type="button" class="config-item lang-card active" data-locale="en" aria-pressed="true"
                     style="text-align: center; padding: 16px 12px;">
-                    <span style="font-size: 28px;">🇺🇸</span>
-                    <div style="font-weight: 600; font-size: 0.9em; margin: 6px 0 4px;">English</div>
+                    <span style="font-size: 28px; display: block;" aria-hidden="true">🇺🇸</span>
+                    <span style="display: block; font-weight: 600; font-size: 0.9em; margin: 6px 0 4px;">English</span>
                     <code style="font-size: 0.85em;">'en'</code>
-                </div>
-                <div class="config-item lang-card" data-locale="ru" style="text-align: center; padding: 16px 12px;">
-                    <span style="font-size: 28px;">🇷🇺</span>
-                    <div style="font-weight: 600; font-size: 0.9em; margin: 6px 0 4px;">Русский</div>
+                </button>
+                <button type="button" class="config-item lang-card" data-locale="ru" aria-pressed="false" style="text-align: center; padding: 16px 12px;">
+                    <span style="font-size: 28px; display: block;" aria-hidden="true">🇷🇺</span>
+                    <span style="display: block; font-weight: 600; font-size: 0.9em; margin: 6px 0 4px;">Русский</span>
                     <code style="font-size: 0.85em;">'ru'</code>
-                </div>
+                </button>
             </div>
 
             <!-- Localization Demo Editor -->
             <div class="demo-wrapper" id="locale-demo-wrapper">
                 <div class="demo-header">
-                    <span class="demo-dot demo-dot-red"></span>
-                    <span class="demo-dot demo-dot-yellow"></span>
-                    <span class="demo-dot demo-dot-green"></span>
+                    <span class="demo-dot demo-dot-red" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-yellow" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-green" aria-hidden="true"></span>
                     <span style="margin-left: auto; font-size: 0.85em; color: var(--landing-text-muted);">locale: <code
                             id="current-locale-display">'en'</code></span>
                 </div>
                 <div class="demo-content">
-                    <textarea id="locale-demo-editor"></textarea>
+                    <textarea id="locale-demo-editor" aria-label="Localization editor demo"></textarea>
                 </div>
             </div>
 
@@ -1014,13 +1055,13 @@ greet('World');</code></pre><h2>Tables</h2><p>Hover over the table to see contro
 
             <div class="demo-wrapper">
                 <div class="demo-header">
-                    <span class="demo-dot demo-dot-red"></span>
-                    <span class="demo-dot demo-dot-yellow"></span>
-                    <span class="demo-dot demo-dot-green"></span>
+                    <span class="demo-dot demo-dot-red" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-yellow" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-green" aria-hidden="true"></span>
                 </div>
                 <div class="demo-content">
                     <textarea
-                        class="redactix-presets"><h2>Custom Presets Demo</h2><p>This editor was initialised with built-in callouts <b>turned off</b> and replaced with two custom ones. Click the handle on a callout / quote to see the preset menu — only the custom entries (plus the always-present "No Style") are listed.</p><aside class="my-tip" data-emoji="💡"><p>"Pro Tip" callout — light blue, defined by <code>class="my-tip"</code>.</p></aside><aside class="my-note" data-emoji="📝"><p>"Note" callout — yellow, defined by <code>class="my-note"</code>.</p></aside><h3>Quotes</h3><p>"Big" was dropped from the defaults; two new ones added:</p><figure class="quote-card pull-quote"><blockquote><p>This is the "Pull Quote" preset — orange left border on a warm background.</p></blockquote></figure><figure class="quote-card testimonial"><blockquote><p>"Testimonial" preset — purple gradient card with italic centred text. Great for social proof on landing pages.</p></blockquote><figcaption><span>— A happy customer</span></figcaption></figure></textarea>
+                        class="redactix-presets" aria-label="Custom presets editor demo"><h2>Custom Presets Demo</h2><p>This editor was initialised with built-in callouts <b>turned off</b> and replaced with two custom ones. Click the handle on a callout / quote to see the preset menu — only the custom entries (plus the always-present "No Style") are listed.</p><aside class="my-tip" data-emoji="💡"><p>"Pro Tip" callout — light blue, defined by <code>class="my-tip"</code>.</p></aside><aside class="my-note" data-emoji="📝"><p>"Note" callout — yellow, defined by <code>class="my-note"</code>.</p></aside><h3>Quotes</h3><p>"Big" was dropped from the defaults; two new ones added:</p><figure class="quote-card pull-quote"><blockquote><p>This is the "Pull Quote" preset — orange left border on a warm background.</p></blockquote></figure><figure class="quote-card testimonial"><blockquote><p>"Testimonial" preset — purple gradient card with italic centred text. Great for social proof on landing pages.</p></blockquote><figcaption><span>— A happy customer</span></figcaption></figure></textarea>
                 </div>
             </div>
 
@@ -1116,12 +1157,12 @@ greet('World');</code></pre><h2>Tables</h2><p>Hover over the table to see contro
 
             <div class="demo-wrapper" style="background: #111827;">
                 <div class="demo-header" style="background: #1f2937; border-color: #374151;">
-                    <span class="demo-dot demo-dot-red"></span>
-                    <span class="demo-dot demo-dot-yellow"></span>
-                    <span class="demo-dot demo-dot-green"></span>
+                    <span class="demo-dot demo-dot-red" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-yellow" aria-hidden="true"></span>
+                    <span class="demo-dot demo-dot-green" aria-hidden="true"></span>
                 </div>
                 <div class="demo-content" style="background: #111827;">
-                    <textarea class="redactix-dark"><h2>Dark Theme Editor</h2><p>This editor uses the built-in <b>dark theme</b>. All colors are controlled via CSS variables, making customization easy without <code>!important</code>.</p><p>Features:</p><ul><li>Full dark color scheme</li><li>Adjusted contrast for readability</li><li>Semantic callouts preserved</li><li>Code blocks and pre remain dark</li></ul><aside class="information">Dark theme works with all editor features including callouts, which retain their semantic colors.</aside><p>Enable dark theme in your code:</p><pre><code>new Redactix({
+                    <textarea class="redactix-dark" aria-label="Dark theme editor demo"><h2>Dark Theme Editor</h2><p>This editor uses the built-in <b>dark theme</b>. All colors are controlled via CSS variables, making customization easy without <code>!important</code>.</p><p>Features:</p><ul><li>Full dark color scheme</li><li>Adjusted contrast for readability</li><li>Semantic callouts preserved</li><li>Code blocks and pre remain dark</li></ul><aside class="information">Dark theme works with all editor features including callouts, which retain their semantic colors.</aside><p>Enable dark theme in your code:</p><pre><code>new Redactix({
     selector: '.editor',
     theme: 'dark'  // or 'auto' for system preference
 });</code></pre></textarea>
@@ -1364,49 +1405,49 @@ target.<span class="property">redactix</span>.setContent(source.<span class="pro
 
             <div class="features-grid" style="margin-bottom: 50px;">
                 <div class="feature-card">
-                    <div class="feature-icon">&#128233;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128233;</div>
                     <h3>Drag & Drop</h3>
                     <p>Simply drag images from your desktop or file manager directly into the editor. Visual feedback
                         shows where images will be inserted.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128203;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128203;</div>
                     <h3>Paste from Clipboard</h3>
                     <p>Copy an image and press Ctrl+V to insert it. Works with screenshots, copied images from browsers,
                         and image editors.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128193;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128193;</div>
                     <h3>File Picker</h3>
                     <p>Click the Image button in the toolbar to open a modal with file upload zone. Drag & drop works
                         there too.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128444;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128444;</div>
                     <h3>Image Gallery</h3>
                     <p>Browse and select from previously uploaded images. Square thumbnails with filename and file size.
                         Optional delete functionality.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128260;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128260;</div>
                     <h3>Replace Images</h3>
                     <p>When editing an existing image, you can upload a new one to replace it or choose from the
                         gallery. All settings are preserved.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#128279;</div>
+                    <div class="feature-icon" aria-hidden="true">&#128279;</div>
                     <h3>Link Settings</h3>
                     <p>Full control over image links: URL, target, and rel attributes (nofollow, sponsored, ugc). Same
                         options as text links.</p>
                 </div>
 
                 <div class="feature-card">
-                    <div class="feature-icon">&#127916;</div>
+                    <div class="feature-icon" aria-hidden="true">&#127916;</div>
                     <h3>Native Video</h3>
                     <p>Same model as images: URL inserts work out of the box; provide <code>videoUploadUrl</code> to
                         also accept MP4 / WebM / OGG / MOV file uploads. Renders as a real
@@ -1668,7 +1709,7 @@ chmod 755 uploads</code>
     <section class="section author-section">
         <div class="container">
             <div class="author-card">
-                <img src="https://fedorananin.me/favicon.jpg" alt="Author photo" class="author-photo">
+                <img src="https://fedorananin.me/favicon.jpg" alt="Fëdor Ananin" class="author-photo" width="120" height="120" loading="lazy">
                 <div class="author-info">
                     <h3>Fëdor Ananin</h3>
                     <p class="author-role"><big>Wannabe founder, marketer, and ludocoder 🎰</big></p>
@@ -1676,14 +1717,14 @@ chmod 755 uploads</code>
                         little bit better.</p>
                     <div class="author-links">
                         <a href="https://github.com/fedorananin" class="author-link" target="_blank">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
                                 <path
                                     d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                             </svg>
                             GitHub
                         </a>
                         <a href="https://linkedin.com/in/fedorananin" class="author-link" target="_blank">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
                                 <path
                                     d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
                             </svg>
@@ -1694,6 +1735,8 @@ chmod 755 uploads</code>
             </div>
         </div>
     </section>
+
+    </main>
 
     <!-- Footer -->
     <footer class="footer">
@@ -1783,17 +1826,10 @@ chmod 755 uploads</code>
         const localeDisplay = document.getElementById('current-locale-display');
 
         function initLocaleEditor(locale) {
-            // Remove old editor wrapper if exists
-            const oldWrapper = localeTextarea.parentElement.querySelector('.redactix-wrapper');
-            if (oldWrapper) {
-                oldWrapper.remove();
-            }
+            // Tear the previous editor down (wrapper, listeners, observers)
+            if (localeTextarea.redactix) localeTextarea.redactix.destroy();
 
-            // Reset textarea - remove init flag and show it
-            delete localeTextarea.dataset.redactixInit;
-            localeTextarea.removeAttribute('data-redactix-init');
             localeTextarea.value = localeContent[locale] || localeContent.en;
-            localeTextarea.style.display = '';
 
             // Create new editor
             localeEditor = new Redactix({
@@ -1814,22 +1850,13 @@ chmod 755 uploads</code>
                 const locale = card.dataset.locale;
 
                 // Update active state
-                document.querySelectorAll('.lang-card').forEach(c => c.classList.remove('active'));
-                card.classList.add('active');
+                document.querySelectorAll('.lang-card').forEach(c => {
+                    c.classList.toggle('active', c === card);
+                    c.setAttribute('aria-pressed', String(c === card));
+                });
 
                 // Reinitialize editor with new locale
                 initLocaleEditor(locale);
-            });
-        });
-
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
             });
         });
     </script>

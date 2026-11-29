@@ -72,6 +72,7 @@ export default class HtmlMode extends Module {
                 name: 'html',
                 icon: Icons.code,
                 title: this.t('toolbar.editHtml'),
+                toggle: true,
                 action: () => this.toggleHtmlMode()
             }
         ];
@@ -545,11 +546,14 @@ export default class HtmlMode extends Module {
             // Do not disable HTML and Fullscreen buttons
             if (btn.dataset.command === 'html' || btn.dataset.command === 'fullscreen') return;
 
-            btn.disabled = disable;
-            // Clear (not '1' / 'auto') when enabling, so stylesheet rules apply again
-            btn.style.opacity = disable ? '0.5' : '';
-            btn.style.pointerEvents = disable ? 'none' : '';
+            if (disable) btn.setAttribute('aria-disabled', 'true');
+            else btn.removeAttribute('aria-disabled');
         });
+        const toggle = this.instance.toolbar.buttons.get('html');
+        if (toggle) {
+            toggle.setAttribute('aria-pressed', String(disable));
+            toggle.classList.toggle('active', disable);
+        }
     }
 
     // ---------- Pretty printer (DOM based) ----------

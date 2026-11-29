@@ -157,6 +157,7 @@ export default {
 
     // Table module
     table: {
+        invalidSize: 'Enter at least 1 row and 1 column',
         title: 'Insert Table',
         rows: 'Rows',
         columns: 'Columns',
@@ -223,6 +224,8 @@ export default {
 
     // Block Control module
     blockControl: {
+        moveUp: 'Move up',
+        moveDown: 'Move down',
         transformTo: 'Transform to',
         paragraph: 'Paragraph',
         heading1: 'Heading 1',
@@ -332,6 +335,24 @@ export default {
         pending: 'Wait until the upload finishes',
         progress: 'Uploading… {percent}%',
         loadMore: 'Load more'
+    },
+
+    // Accessible names (screen readers, voice control)
+    a11y: {
+        reorderImage: 'Reorder image {position} (up / down arrow keys)',
+        editor: 'Rich text editor',
+        toolbar: 'Editor toolbar',
+        formatting: 'Text formatting',
+        blockHandle: 'Block actions (Ctrl+/)',
+        containerHandle: 'Container actions',
+        blockMenu: 'Block menu',
+        tableMenu: 'Table menu',
+        slashMenu: 'Insert block',
+        findPanel: 'Find and replace',
+        findField: 'Find',
+        replaceField: 'Replace with',
+        embedSource: 'Embed source',
+        elementPath: 'Element path'
     },
 
     // Counter

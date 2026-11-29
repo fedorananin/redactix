@@ -5,7 +5,7 @@ import { findInsertionPoint, TEXT_BLOCK_TAGS } from '../core/schema.js';
 import { upload, errorMessage } from '../core/media-client.js';
 import { readCaption, writeCaption } from '../core/figure-utils.js';
 import { createUploadPlaceholder, setPlaceholderLabel, showPlaceholderError, createUploadZone, createOrDivider, createMediaBrowsePanel } from '../ui/media-ui.js';
-import { inputGroup, textareaGroup, selectGroup, linkFields, statusLine } from '../ui/form-helpers.js';
+import { inputGroup, textareaGroup, selectGroup, linkFields, statusLine, markInvalid } from '../ui/form-helpers.js';
 
 // Extensions for files rebuilt from pasted data: URLs. No SVG — the paste
 // sanitizer never keeps data:image/svg+xml in the first place.
@@ -297,7 +297,7 @@ export default class Image extends Module {
         const img = document.createElement('img');
         img.setAttribute('src', data.src);
         if (data.srcset) img.setAttribute('srcset', data.srcset);
-        if (data.alt) img.setAttribute('alt', data.alt);
+        img.setAttribute('alt', data.alt || '');
         if (data.title) img.setAttribute('title', data.title);
         if (data.loading) img.setAttribute('loading', data.loading);
         figure.appendChild(img);
@@ -370,7 +370,7 @@ export default class Image extends Module {
         let pendingUploads = 0;
         let browsePanel = null;
 
-        const urlGroup = inputGroup(t('image.url') + ' *', 'text', data.url, { placeholder: 'https://example.com/image.jpg' });
+        const urlGroup = inputGroup(t('image.url') + ' *', 'text', data.url, { placeholder: 'https://example.com/image.jpg', kind: 'url' });
         const altGroup = inputGroup(full ? t('image.alt') : t('image.altDescription'), 'text', data.alt);
         const fields = { url: urlGroup.field, alt: altGroup.field };
 
@@ -417,7 +417,7 @@ export default class Image extends Module {
 
             urlGroup.classList.add('redactix-modal-full-width');
             const titleGroup = inputGroup(t('image.title_attr'), 'text', data.title);
-            const srcsetGroup = inputGroup(t('image.srcset'), 'text', data.srcset, { placeholder: t('image.srcsetPlaceholder') });
+            const srcsetGroup = inputGroup(t('image.srcset'), 'text', data.srcset, { placeholder: t('image.srcsetPlaceholder'), kind: 'url' });
             srcsetGroup.classList.add('redactix-modal-full-width');
             const loadingGroup = selectGroup(t('image.loading'), data.loading, [
                 { value: '', label: t('image.loadingDefault') },
@@ -443,7 +443,7 @@ export default class Image extends Module {
                 nofollow: data.isNofollow,
                 placeholder: t('image.linkUrlPlaceholder')
             });
-            const relGroup = inputGroup(t('image.relExceptNofollow'), 'text', data.relExtra, { placeholder: t('image.relPlaceholder') });
+            const relGroup = inputGroup(t('image.relExceptNofollow'), 'text', data.relExtra, { placeholder: t('image.relPlaceholder'), kind: 'id' });
             linkSection.append(linkTitle, link.element, relGroup);
             grid.appendChild(linkSection);
 
@@ -464,8 +464,7 @@ export default class Image extends Module {
         form.appendChild(status);
 
         const showError = (key, field) => {
-            status.textContent = t(key);
-            if (field) field.focus();
+            markInvalid(field, status, t(key));
             return false;
         };
 
@@ -577,7 +576,8 @@ export default class Image extends Module {
             if (value) img.setAttribute(name, value);
             else img.removeAttribute(name);
         };
-        set('alt', values.alt);
+        // Always present: without it a screen reader reads the file name.
+        img.setAttribute('alt', values.alt || '');
         set('title', values.title);
         set('srcset', sanitizeSrcset(values.srcset || ''));
         set('loading', ['lazy', 'eager'].includes(values.loading) ? values.loading : '');

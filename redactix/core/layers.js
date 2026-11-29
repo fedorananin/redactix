@@ -10,7 +10,7 @@ const stack = [];
 let bound = false;
 
 function onKeyDown(e) {
-    if (e.key !== 'Escape' || e.isComposing) return;
+    if (e.key !== 'Escape' || e.isComposing || e.keyCode === 229) return;
     for (let i = stack.length - 1; i >= 0; i--) {
         const entry = stack[i];
         if (entry.scope && !inScope(entry.scope, e.target)) continue;

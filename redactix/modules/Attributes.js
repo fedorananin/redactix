@@ -1,5 +1,5 @@
 import Module from '../core/Module.js';
-import { inputGroup, checkbox, statusLine } from '../ui/form-helpers.js';
+import { inputGroup, checkbox, statusLine, markInvalid } from '../ui/form-helpers.js';
 
 // Classes the editor itself relies on. A user typing one of them into the
 // class field could silently break content: `redactix-separator` on a <p>
@@ -62,8 +62,9 @@ export default class Attributes extends Module {
         body.className = 'redactix-attributes';
 
         // Breadcrumbs
-        const nav = document.createElement('div');
+        const nav = document.createElement('nav');
         nav.className = 'redactix-attr-nav';
+        nav.setAttribute('aria-label', this.t('a11y.elementPath'));
 
         // Form Container
         const formContainer = document.createElement('div');
@@ -75,12 +76,13 @@ export default class Attributes extends Module {
 
         const render = () => {
             // 1. Render Breadcrumbs
-            nav.innerHTML = '';
+            nav.replaceChildren();
             path.forEach((node, index) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'redactix-attr-crumb' + (node === selectedNode ? ' is-active' : '');
                 btn.textContent = node.tagName.toLowerCase();
+                if (node === selectedNode) btn.setAttribute('aria-current', 'true');
                 btn.addEventListener('click', () => {
                     selectedNode = node;
                     render();
@@ -91,13 +93,14 @@ export default class Attributes extends Module {
                 if (index < path.length - 1) {
                     const sep = document.createElement('span');
                     sep.className = 'redactix-attr-sep';
+                    sep.setAttribute('aria-hidden', 'true');
                     sep.textContent = '›';
                     nav.appendChild(sep);
                 }
             });
 
             // 2. Render Form
-            formContainer.innerHTML = '';
+            formContainer.replaceChildren();
 
             // Info text — built from nodes, never from interpolated markup
             const info = document.createElement('p');
@@ -109,7 +112,8 @@ export default class Attributes extends Module {
 
             // ID Input (anchor)
             const idGroup = inputGroup(this.t('attributes.idAnchor'), 'text', selectedNode.id || '', {
-                placeholder: this.t('attributes.idPlaceholder')
+                placeholder: this.t('attributes.idPlaceholder'),
+                kind: 'id'
             });
             idInput = idGroup.field;
             formContainer.appendChild(idGroup);
@@ -127,13 +131,12 @@ export default class Attributes extends Module {
 
             // Class Input — editor-internal classes are not shown
             const userClasses = Array.from(selectedNode.classList).filter(c => !this.isReservedClass(c));
-            const classGroup = inputGroup(this.t('attributes.classes'), 'text', userClasses.join(' '));
+            const classGroup = inputGroup(this.t('attributes.classes'), 'text', userClasses.join(' '), { kind: 'id' });
             classInput = classGroup.field;
             formContainer.appendChild(classGroup);
 
             status = statusLine('', { error: true });
             formContainer.appendChild(status);
-            classInput.addEventListener('input', () => { status.textContent = ''; });
 
             // Predefined classes (shown only if the array is set and not empty)
             const predefined = this.instance.config.predefinedClasses;
@@ -181,8 +184,7 @@ export default class Attributes extends Module {
                     return !!tag && selectedNode.tagName !== tag;
                 });
                 if (rejected.length) {
-                    status.textContent = this.t('attributes.reservedClass', { classes: rejected.join(', ') });
-                    classInput.focus();
+                    markInvalid(classInput, status, this.t('attributes.reservedClass', { classes: rejected.join(', ') }));
                     return false;
                 }
 

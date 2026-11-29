@@ -22,6 +22,29 @@ function unlockPageScroll() {
     }
 }
 
+// UI the editors portal into <body>; it must stay usable over fullscreen.
+const PORTAL_CLASSES = ['redactix-block-menu', 'redactix-drag-ghost'];
+
+/**
+ * Make everything outside `element` inert, so keyboard and screen reader
+ * can't wander into the page hidden behind a fullscreen editor. Returns a
+ * function restoring exactly what was changed.
+ */
+function inertOutside(element) {
+    const changed = [];
+    let node = element;
+    while (node && node !== document.body && node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+            if (sibling === node || sibling.inert) continue;
+            if (PORTAL_CLASSES.some(cls => sibling.classList.contains(cls))) continue;
+            sibling.inert = true;
+            changed.push(sibling);
+        }
+        node = node.parentElement;
+    }
+    return () => changed.forEach(el => { el.inert = false; });
+}
+
 export default class Fullscreen extends Module {
     static moduleName = 'Fullscreen';
 
@@ -30,6 +53,7 @@ export default class Fullscreen extends Module {
         this.isFullscreen = false;
         this.originalMaxHeight = null;
         this.popEscape = null;
+        this.restoreInert = null;
     }
 
     init() {
@@ -52,6 +76,7 @@ export default class Fullscreen extends Module {
                 name: 'fullscreen',
                 icon: Icons.fullscreen,
                 title: this.t('toolbar.fullscreen'),
+                toggle: true,
                 action: () => this.toggleFullscreen()
             }
         ];
@@ -70,6 +95,7 @@ export default class Fullscreen extends Module {
 
         wrapper.classList.add('redactix-fullscreen');
         lockPageScroll();
+        this.restoreInert = inertOutside(wrapper);
 
         // Save original maxHeight and reset it
         this.originalMaxHeight = editor.style.maxHeight;
@@ -95,6 +121,10 @@ export default class Fullscreen extends Module {
 
         wrapper.classList.remove('redactix-fullscreen');
         unlockPageScroll();
+        if (this.restoreInert) {
+            this.restoreInert();
+            this.restoreInert = null;
+        }
 
         // Restore original maxHeight (also when it was empty)
         if (this.originalMaxHeight != null) {
@@ -123,6 +153,7 @@ export default class Fullscreen extends Module {
         const btn = this.instance.toolbar.buttons.get('fullscreen');
         if (!btn) return;
         btn.classList.toggle('active', this.isFullscreen);
+        btn.setAttribute('aria-pressed', String(this.isFullscreen));
         btn.innerHTML = this.isFullscreen ? Icons.fullscreenExit : Icons.fullscreen;
     }
 }

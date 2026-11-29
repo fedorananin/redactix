@@ -2,7 +2,7 @@
 
 Modern WYSIWYG editor with Notion-like experience. Clean HTML output. Zero dependencies. Vanilla JS.
 
-![Redactix Editor](https://img.shields.io/badge/version-1.13.0-blue.svg)
+![Redactix Editor](https://img.shields.io/badge/version-1.14.0-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Vanilla JS](https://img.shields.io/badge/vanilla-js-yellow.svg)
 
@@ -533,7 +533,10 @@ Type at the start of a line and press space:
 | `Ctrl+Z` | Undo |
 | `Ctrl+Y` | Redo |
 | `Ctrl+F` | Find & Replace |
-| `Escape` | Exit fullscreen |
+| `Ctrl+/` | Block menu for the block at the caret (table menu inside a table cell). `Cmd+/` on macOS |
+| `←` `→` `Home` `End` | Move between toolbar buttons (the toolbar is a single Tab stop) |
+| `↑` `↓` `Home` `End` | Move between menu items; `Escape` or `Tab` closes the menu |
+| `Escape` | Close the topmost layer: dialog, menu, find panel, fullscreen |
 
 ---
 
@@ -549,9 +552,10 @@ Appears when you select text:
 ### Block Handle
 
 Hover over any block to see the drag handle on the left:
-- **Click** — Open context menu (transform, duplicate, delete)
+- **Click** — Open context menu (transform, move, duplicate, delete)
 - **Drag** — Reorder blocks with drag & drop
 - **Touch** — Long press opens menu, drag to reorder
+- **Keyboard** — `Ctrl+/` opens the same menu; *Move up* / *Move down* replace dragging
 
 ### Block Gap Insert
 
@@ -559,12 +563,13 @@ Hover the gap between two top-level blocks to see a thin line with a centred "+"
 
 ### Context Menu
 
-Right-click or click the handle to:
+Right-click a table cell, click a handle, or press `Ctrl+/` to:
 - Transform block type (H1, H2, H3, P, Quote, Callout)
 - Change callout/quote style
 - Add or change callout emoji
 - Convert list type (bulleted ↔ numbered)
 - Insert block below
+- Move block up / down
 - Duplicate block
 - Edit attributes (ID, classes)
 - Delete block
@@ -711,7 +716,7 @@ Redactix produces clean, semantic HTML:
 
 <table>
     <thead>
-        <tr><th>Header</th></tr>
+        <tr><th scope="col">Header</th></tr>
     </thead>
     <tbody>
         <tr><td>Cell</td></tr>
@@ -720,7 +725,7 @@ Redactix produces clean, semantic HTML:
 
 <figure class="redactix-embed" data-provider="youtube" data-aspect="16:9">
     <div class="redactix-embed-frame">
-        <iframe src="https://www.youtube.com/embed/VIDEO_ID" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="YouTube" allowfullscreen></iframe>
     </div>
     <figcaption>Optional caption</figcaption>
 </figure>
@@ -1017,7 +1022,7 @@ $config->set('HTML.Allowed',
     'p,h1,h2,h3,b,i,u,s,code,mark,sub,sup,span[class],br,hr,'
     . 'ul,ol,li,a[href|rel|target|title],'
     . 'img[src|alt|title|srcset],figure[class|data-aspect|data-provider|data-height|data-source-url],figcaption,'
-    . 'blockquote,aside[class|data-emoji],pre,table,thead,tbody,tr,th[colspan|rowspan],td[colspan|rowspan]');
+    . 'blockquote,aside[class|data-emoji],pre,table,thead,tbody,tr,th[colspan|rowspan|scope],td[colspan|rowspan]');
 $clean = (new HTMLPurifier($config))->purify($_POST['content']);
 ```
 
@@ -1028,12 +1033,12 @@ const clean = DOMPurify.sanitize(req.body.content, {
                    'ul','ol','li','a','img','figure','figcaption','blockquote','aside',
                    'pre','table','thead','tbody','tr','th','td'],
     ALLOWED_ATTR: ['href','rel','target','title','src','alt','srcset','class',
-                   'colspan','rowspan','data-emoji','data-aspect','data-provider',
+                   'colspan','rowspan','scope','data-emoji','data-aspect','data-provider',
                    'data-height','data-source-url']
 });
 ```
 
-Note the missing `iframe`. Redactix lets an author embed an iframe from any domain — that's the point of the feature. Allow `iframe[src|allow|allowfullscreen|loading|referrerpolicy]` if your authors are trusted staff; otherwise drop it or restrict `src` to your own host allowlist. A [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) on pages rendering saved content is a cheap backstop for everything above.
+Note the missing `iframe`. Redactix lets an author embed an iframe from any domain — that's the point of the feature. Allow `iframe[src|title|allow|allowfullscreen|loading|referrerpolicy]` if your authors are trusted staff; otherwise drop it or restrict `src` to your own host allowlist. A [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) on pages rendering saved content is a cheap backstop for everything above.
 
 ### What the editor filters
 
@@ -1067,12 +1072,26 @@ The repository can be uploaded to a public site as is (Apache 2.2/2.4). The root
 
 - denies `redactix_images.php` — the real upload endpoint has no authentication or CSRF protection; the demo endpoint `redactix_images_demo.php` never writes to disk and stays available for `index.html`;
 - denies Markdown and other development files (`README.md`, `CLAUDE.md`, `style.md`, `*.mjs`, logs, backups), every dot-file and dot-directory (`.git`, `.gitignore`, `.DS_Store`, `.claude` …) except `.well-known`, and the `tests/` directory (which also carries its own `.htaccess`);
-- disables directory listings (`Options -Indexes` — remove that line if your host answers with HTTP 500) and sends `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options` headers.
+- disables directory listings (`Options -Indexes` — remove that line if your host answers with HTTP 500) and sends `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options` / `frame-ancestors` headers.
 
 `uploads/.htaccess` additionally refuses to serve or execute scripts from the upload directory and sandboxes SVG. On nginx or other servers, replicate these rules in the server configuration.
 
 ---
 
+## ♿ Accessibility
+
+- Dialogs are native modal `<dialog>` elements: inert page, `Escape`, back gesture, click outside to close, focus returned on close
+- The editing area is a named multiline textbox: it takes the textarea's `<label>`, `aria-label` or `aria-labelledby` (add one — the fallback name is just "Rich text editor"), and clicking the label focuses it
+- Toolbars are single tab stops with arrow-key navigation and `aria-pressed` on toggles; menus, the slash menu and embed tabs expose their state to screen readers
+- Dragging and hovering have keyboard paths: `Ctrl+/` for block and table menus, arrow keys on a gallery image's handle; file upload and the media browser work from the keyboard
+- Honors `prefers-reduced-motion`, forced colors (Windows High Contrast), coarse pointers (44px targets, no iOS zoom) and `color-scheme`; built-in text colors meet WCAG AA contrast
+- Content the editor creates carries `alt` on images (`alt=""` when left empty — fill it in for meaningful images), `scope` on table header cells and `title` on embed iframes
+
+**Browser support:** current evergreen browsers — the editor relies on `<dialog>`, `:has()`, `inert` and ES2023 array methods. `closedby` and `focusgroup` are used where available and emulated elsewhere. The automated suite runs in Chrome.
+
+Known gap: the editing area is announced as one textbox, so screen readers differ in how they expose the structure (headings, lists, tables) inside it.
+
+---
 ## 📱 Mobile Support
 
 ### Touch Events
@@ -1083,7 +1102,7 @@ The repository can be uploaded to a public site as is (Apache 2.2/2.4). The root
 
 ### Responsive Design
 - Adaptive toolbar (wraps on small screens)
-- Touch-friendly 44x44px tap targets
+- Touch-friendly 44x44px tap targets on coarse pointers (toolbar, floating toolbar, menus, dialog buttons)
 - Optimized floating toolbar
 - Mobile-friendly modal dialogs
 
@@ -1178,7 +1197,7 @@ Override these variables to customize the editor. No `!important` needed.
 --redactix-primary-rgb: 37, 99, 235;   /* RGB values for rgba() usage */
 
 /* ===== Danger Colors ===== */
---redactix-danger: #dc2626;            /* Delete buttons, errors */
+--redactix-danger: #c81e1e;            /* Delete buttons, errors */
 --redactix-danger-hover: #b91c1c;      /* Hover state for danger */
 --redactix-danger-light: #fef2f2;      /* Light danger background */
 
@@ -1189,8 +1208,15 @@ Override these variables to customize the editor. No `!important` needed.
 --redactix-bg-hover: #f3f4f6;          /* Hover states */
 --redactix-bg-active: #e5e7eb;         /* Active/pressed states */
 --redactix-text: #374151;              /* Main text color */
---redactix-text-muted: #6b7280;        /* Secondary text */
---redactix-text-placeholder: #9ca3af;  /* Placeholders */
+--redactix-text-muted: #5f6673;        /* Secondary text */
+--redactix-text-placeholder: #6b7280;  /* Placeholders */
+--redactix-field-border: #868e9b;      /* Form field boundaries */
+--redactix-success: #047857;           /* Success messages */
+
+/* ===== Text on filled buttons ===== */
+--redactix-on-primary: #ffffff;
+--redactix-on-danger: #ffffff;
+--redactix-on-muted: #ffffff;
 
 /* ===== UI Elements ===== */
 --redactix-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);  /* Dropdowns, modals */
@@ -1200,7 +1226,7 @@ Override these variables to customize the editor. No `!important` needed.
 /* ===== Content Styling ===== */
 --redactix-blockquote-bg: #f8fafc;     /* Blockquote background */
 --redactix-code-bg: #f3f4f6;           /* Inline code background */
---redactix-code-color: #e11d48;        /* Inline code text */
+--redactix-code-color: #be123c;        /* Inline code text */
 --redactix-mark-bg: #fef08a;           /* Highlight/mark background */
 --redactix-spoiler-bg: #374151;        /* Spoiler hidden state */
 
@@ -1216,6 +1242,7 @@ Override these variables to customize the editor. No `!important` needed.
 /* ===== Find & Replace ===== */
 --redactix-find-highlight: #fef08a;    /* Found text highlight */
 --redactix-find-current: #f97316;      /* Current match highlight */
+--redactix-find-current-text: #111827; /* Text of the current match */
 
 /* ===== Drag & Drop ===== */
 --redactix-drag-bg: #dbeafe;           /* Dragging element background */
@@ -1225,7 +1252,8 @@ Override these variables to customize the editor. No `!important` needed.
 --redactix-code-editor-bg: #1e1e1e;
 --redactix-code-editor-gutter: #252526;
 --redactix-code-editor-text: #d4d4d4;
---redactix-code-editor-line: #858585;
+--redactix-code-editor-line: #9a9a9a;
+--redactix-code-editor-scrollbar: #767676;
 --redactix-code-editor-selection: #264f78;
 
 /* ===== Floating Toolbar - Always dark ===== */
@@ -1252,16 +1280,21 @@ When `.redactix-dark` is applied:
 
 ```css
 .redactix-wrapper.redactix-dark {
-    --redactix-primary: #3b82f6;
+    --redactix-primary: #60a5fa;
+    --redactix-on-primary: #111827;     /* text on primary buttons */
     --redactix-border: #374151;
     --redactix-bg: #1f2937;
     --redactix-bg-secondary: #111827;
     --redactix-bg-hover: #374151;
     --redactix-text: #f3f4f6;
-    --redactix-text-muted: #9ca3af;
+    --redactix-text-muted: #b6bdc9;
     /* ... and more */
 }
 ```
+
+The wrapper also sets `color-scheme`, so native controls and scrollbars match the theme. If you override `--redactix-primary`, check that `--redactix-on-primary` still contrasts with it.
+
+The dialog is `dialog.redactix-modal-content` and its dimming layer is `dialog.redactix-modal-content::backdrop` (before 1.14 it was a `.redactix-modal-overlay` element).
 
 ### Example: Custom Brand Theme
 

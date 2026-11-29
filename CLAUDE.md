@@ -61,11 +61,23 @@ States are **clean serialisations** (`instance.serializeClean()`) plus a caret p
 - [core/layers.js](redactix/core/layers.js) — `pushEscapeLayer(handler, { scope })`: every "Escape closes X" (modal, fullscreen, find panel, menus) registers here while open; only the topmost matching layer handles the key.
 - [ui/popover.js](redactix/ui/popover.js) — `placePopover()` (position:fixed, flip + viewport clamp — never clipped by the wrapper's `overflow`), `getSelectionRect()`, `mirrorTheme()` for elements portaled to `<body>`.
 - [ui/form-helpers.js](redactix/ui/form-helpers.js) — `inputGroup`, `textareaGroup`, `selectGroup`, `checkbox`, `linkFields`, `statusLine`, `SPINNER_SVG` for modal forms. Styling lives in CSS, not inline.
-- [ui/Modal.js](redactix/ui/Modal.js) — buttons are `type="button"` (the editor usually sits inside the host's `<form>`), Enter in a single-line input saves, `onSave` may return `false` (or `Promise<false>`) to keep the modal open — use it with an inline `statusLine` for validation errors. Pass `onClose` to `open()`; to react to a modal another module opened, use `modal.addCloseListener(cb)`.
+- [ui/a11y.js](redactix/ui/a11y.js) — `initRovingFocus()` (toolbars / tab strips: native `focusgroup` or roving tabindex), `createMenuItem` / `bindMenuKeys` / `focusFirstMenuItem` / `captureFocus` for every command menu.
+- [ui/Modal.js](redactix/ui/Modal.js) — a native modal `<dialog class="redactix-modal-content">` (`showModal()`; no hand-written focus trap; the editor is inert while it is open). Buttons are `type="button"` (the editor usually sits inside the host's `<form>`), Enter in a single-line input saves, `onSave` may return `false` (or `Promise<false>`) to keep the modal open — use it with an inline `statusLine` + `markInvalid(field, status, message)` for validation errors. Pass `onClose` to `open()`; to react to a modal another module opened, use `modal.addCloseListener(cb)`.
 
 URL / rel / target / inline-HTML sanitisation is centralised in [redactix/core/dom-utils.js](redactix/core/dom-utils.js) (`sanitizeUrl`, `sanitizeImageSrc`, `sanitizeSrcset`, `sanitizeIframeSrc` / `sanitizeIframeAllow` / `sanitizeIframeSandbox`, `composeLinkRel`, `sanitizeInlineHtml`, `normalizeInlineSynonyms` — the latter canonicalises `<strong>`→`<b>`, `<em>`→`<i>`, `<strike>`→`<s>` on paste, content load, HTML-mode return and on the sync clone, so saved output never mixes synonym tags). **Every** path that writes user input into the document goes through it — both the paste sanitizer and all modal forms (Image, Gallery, Video, Embed, QuoteCard author, Link, FloatingToolbar). Captions / author names accept inline HTML, but only through `sanitizeInlineHtml`. When adding a module with a URL or rich-text field, use these helpers instead of writing values raw, and never interpolate untrusted strings (server responses, ids, labels) into `innerHTML` — build nodes / use `textContent`.
 
 Two sanitiser passes share one baseline (`FORBIDDEN_TAGS` + `sanitizeLoadedRoot`): **load** (`textarea.value`, `setContent()`, HTML-mode return) keeps the markup and removes only what can execute; **paste/drop** (`Editor.sanitizePasteRoot()`) additionally normalises foreign markup into the editor's shapes. Office/comment cleanup is done on the DOM, and the cleaned tree is adopted directly from the inert document — never serialise + re-parse (that is where mutation-XSS lives). Source-formatting whitespace is removed by `normalizeWhitespace()` on the DOM; never use a `>\s+<` regex (it glues inline words and rewrites `<pre>`).
+
+### Accessibility rules
+
+- Interactive UI is a real `<button type="button">` with an accessible name (`aria-label`; `title` alone is not one); decorative SVG gets `aria-hidden`; on / off controls carry `aria-pressed` (toolbar buttons: `toggle: true`).
+- Disable toolbar buttons with `aria-disabled`, not `disabled`.
+- Open modals from `click`, never from `mousedown` / `pointerdown`: the release would light-dismiss the new `<dialog closedby="any">`. To keep the caret, `preventDefault()` on `mousedown` and act on `click`.
+- Anything reachable only by hover or drag needs a keyboard path. Hover handles are `tabindex="-1"`; `Ctrl+/` (BlockControl.openMenuAtCaret) is their keyboard route.
+- Don't add `outline: none` without a replacement; entrance animations go inside `prefers-reduced-motion: no-preference`; a state shown only by background needs an outline under `forced-colors`.
+- Text colors must keep 4.5:1 (field borders 3:1) in both dark blocks and the light one; text on filled buttons uses `--redactix-on-*`.
+- Saved HTML: images always have `alt`, header cells `scope`, embed iframes `title`.
+- Labels for UI chrome live under `a11y.*` in every locale.
 
 ### Lite mode
 
@@ -163,6 +175,6 @@ Both [redactix_images.php](redactix_images.php) (real) and [redactix_images_demo
 
 ## Testing
 
-- **Regression suite:** [tests/regression.html](tests/regression.html) runs the cases in [tests/cases/](tests/cases/) (`core`, `blocks`, `media`, `editing`) with helpers from [tests/lib.js](tests/lib.js) (`makeEditor`, `caret`, `paste`, `key`, `type`, `eq` …). Serve the repo root (`php -S 127.0.0.1:8765 -t .`) and either open the page or run `node tests/run-headless.mjs` (zero-dependency: drives Chrome over the DevTools protocol with Node's built-in WebSocket; set `CHROME_PATH` if needed). Exit code is non-zero on any failure or page error.
+- **Regression suite:** [tests/regression.html](tests/regression.html) runs the cases in [tests/cases/](tests/cases/) (`core`, `blocks`, `media`, `editing`, `a11y`) with helpers from [tests/lib.js](tests/lib.js) (`makeEditor`, `caret`, `paste`, `key`, `type`, `eq` …). Serve the repo root (`php -S 127.0.0.1:8765 -t .`) and either open the page or run `node tests/run-headless.mjs` (zero-dependency: drives Chrome over the DevTools protocol with Node's built-in WebSocket; set `CHROME_PATH` if needed). Exit code is non-zero on any failure or page error.
 - **Smoke:** `node tests/run-headless.mjs http://127.0.0.1:8765/index.html --smoke` loads the demo and reports uncaught errors.
 - **Add a regression test for every bug you fix**, in the suite of the area you touched. Manual verification via [index.html](index.html) (dark mode, lite mode, custom presets, multi-instance) is still useful for visual changes.

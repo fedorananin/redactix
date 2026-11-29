@@ -175,7 +175,7 @@ export default class Code extends Module {
             let codeEl = pre.querySelector('code');
             if (!codeEl) {
                 codeEl = document.createElement('code');
-                pre.innerHTML = '';
+                pre.replaceChildren();
                 pre.appendChild(codeEl);
             }
             this.setLanguage(codeEl, language);

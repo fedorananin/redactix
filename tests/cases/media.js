@@ -100,7 +100,7 @@ export default async function () {
         eq(link.value, 'https://l.example/');
         link.value = '';
         ed.modal.save();
-        includes(ed.getContent(), '<figure><img src="/uploads/cat.jpg"><figcaption>c <a href="https://x.example/">x</a></figcaption></figure>');
+        includes(ed.getContent(), '<figure><img src="/uploads/cat.jpg" alt=""><figcaption>c <a href="https://x.example/">x</a></figcaption></figure>');
     });
 
     await test('media: standalone image becomes a figure next to its paragraph (B11)', async () => {
@@ -109,12 +109,12 @@ export default async function () {
         ed.modal.save();
         eq(ed.editorEl.querySelector('p figure'), null, 'no <figure> inside <p>');
         const out = ed.getContent();
-        assert(/world<\/p><figure><img src="\/uploads\/cat\.jpg"><\/figure><p>Tail<\/p>/.test(out), out);
+        assert(/world<\/p><figure><img src="\/uploads\/cat\.jpg" alt=""><\/figure><p>Tail<\/p>/.test(out), out);
 
         const ed2 = makeEditor('<p><img src="/uploads/cat.jpg">text</p>');
         mod(ed2, 'Image').openModal(null, ed2.editorEl.querySelector('img'));
         ed2.modal.save();
-        assert(ed2.getContent().startsWith('<figure><img src="/uploads/cat.jpg"></figure><p>text</p>'), ed2.getContent());
+        assert(ed2.getContent().startsWith('<figure><img src="/uploads/cat.jpg" alt=""></figure><p>text</p>'), ed2.getContent());
     });
 
     await test('media: removing an image inside a text link keeps the link text (B11)', async () => {
@@ -175,7 +175,7 @@ export default async function () {
             await waitFor(() => field(ed, 'Image URL').value === '/uploads/default.jpg');
             ed.modal.save();
             eq(ed.modal.isOpen, false);
-            includes(ed.getContent(), '<img src="/uploads/default.jpg">');
+            includes(ed.getContent(), '<img src="/uploads/default.jpg" alt="">');
 
             mod(ed, 'Image').openModal();
             setFiles(ed.modal.container.querySelector('input[type=file]'), [pngFile()]);
@@ -242,7 +242,7 @@ export default async function () {
         excludes(pending, 'placeholder');
         excludes(pending, 'Uploading');
         await done;
-        includes(ed.getContent(), '<figure><img src="/uploads/default.jpg"></figure>');
+        includes(ed.getContent(), '<figure><img src="/uploads/default.jpg" alt=""></figure>');
         history(ed).undo();
         excludes(ed.getContent(), 'default.jpg');
     });

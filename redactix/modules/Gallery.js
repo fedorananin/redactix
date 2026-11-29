@@ -4,7 +4,7 @@ import { sanitizeUrl, sanitizeImageSrc, sanitizeSrcset, sanitizeRel, composeLink
 import { upload, errorMessage } from '../core/media-client.js';
 import { readCaption, writeCaption, cleanCaptionForSync, ensureEditButton, setOwnClass } from '../core/figure-utils.js';
 import { createMediaBrowsePanel } from '../ui/media-ui.js';
-import { inputGroup, checkbox, statusLine, SPINNER_SVG } from '../ui/form-helpers.js';
+import { inputGroup, checkbox, statusLine, markAsIdentifier, SPINNER_SVG } from '../ui/form-helpers.js';
 
 // Per-image attributes the modal doesn't expose but must not discard on
 // re-save (they used to be silently dropped).
@@ -346,11 +346,27 @@ export default class Gallery extends Module {
         // can't do native text selection (browser starts a drag instead).
 
         // Drag handle — the only element that initiates the drag.
-        const handle = document.createElement('div');
+        // A button: ArrowUp / ArrowDown reorder from the keyboard.
+        const handle = document.createElement('button');
+        handle.type = 'button';
         handle.className = 'redactix-gallery-handle';
         handle.textContent = '⋮⋮';
         handle.title = t('gallery.drag');
+        handle.setAttribute('aria-label', t('a11y.reorderImage', { position: index + 1 }));
         handle.draggable = true;
+        handle.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+            e.preventDefault();
+            const from = state.items.indexOf(item);
+            const to = from + (e.key === 'ArrowUp' ? -1 : 1);
+            if (from < 0 || to < 0 || to >= state.items.length) return;
+            const list = row.parentNode;
+            state.items.splice(to, 0, ...state.items.splice(from, 1));
+            rerender();
+            // The list was rebuilt: follow the moved row.
+            const moved = list.querySelectorAll('.redactix-gallery-handle')[to];
+            if (moved) moved.focus();
+        });
         row.appendChild(handle);
 
         // Thumbnail
@@ -374,9 +390,11 @@ export default class Gallery extends Module {
         fields.className = 'redactix-gallery-fields';
 
         const urlInput = this.makeRowInput(t('gallery.itemUrl'), item.url, (v) => { item.url = v; });
+        markAsIdentifier(urlInput, { url: true });
         if (item._uploading) urlInput.disabled = true;
         const altInput = this.makeRowInput(t('gallery.itemAlt'), item.alt || '', (v) => { item.alt = v; });
         const linkInput = this.makeRowInput(t('gallery.itemLink'), item.linkUrl || '', (v) => { item.linkUrl = v; });
+        markAsIdentifier(linkInput, { url: true });
 
         // Compact link checkboxes row
         const linkChecks = document.createElement('div');
@@ -584,7 +602,7 @@ export default class Gallery extends Module {
             if (!src) return;
             const img = document.createElement('img');
             img.setAttribute('src', src);
-            if (item.alt) img.setAttribute('alt', item.alt);
+            img.setAttribute('alt', item.alt || '');
             Object.entries(item.attrs || {}).forEach(([name, value]) => {
                 if (!KEPT_IMG_ATTRS.includes(name) || value == null || value === '') return;
                 if (name === 'srcset') {

@@ -1,8 +1,12 @@
+import { initRovingFocus } from './a11y.js';
+
 export default class Toolbar {
     constructor(instance) {
         this.instance = instance;
         this.element = document.createElement('div');
         this.element.className = 'redactix-toolbar';
+        this.element.setAttribute('role', 'toolbar');
+        this.element.setAttribute('aria-label', instance.t('a11y.toolbar'));
         this.buttons = new Map();
         this.isSticky = false;
         this.stickyPlaceholder = null;
@@ -115,6 +119,8 @@ export default class Toolbar {
             const buttons = module.getButtons();
             buttons.forEach(btnConfig => this.addButton(btnConfig));
         });
+        // One tab stop; arrow keys move between the buttons.
+        initRovingFocus(this.element);
     }
 
     addButton(btnConfig) {
@@ -122,27 +128,26 @@ export default class Toolbar {
         btn.type = 'button';
         btn.innerHTML = btnConfig.icon || btnConfig.label; 
         btn.title = btnConfig.title || '';
+        // A tooltip is not an accessible name.
+        if (btnConfig.title) btn.setAttribute('aria-label', btnConfig.title);
+        // Buttons that stay on / off announce their state.
+        if (btnConfig.toggle) btn.setAttribute('aria-pressed', 'false');
         btn.className = 'redactix-btn';
         btn.dataset.command = btnConfig.name;
         
         const run = () => {
+            // aria-disabled (not `disabled`) keeps the button reachable.
+            if (btn.getAttribute('aria-disabled') === 'true') return;
             if (btnConfig.action) btnConfig.action();
             this.instance.sync();
         };
 
-        // Use mousedown instead of click to not lose editor focus.
-        // Primary button only — a right-click used to run the action too.
-        btn.addEventListener('mousedown', (e) => {
-            if (e.button !== 0) return;
-            e.preventDefault();
-            run();
-        });
-
-        // Keyboard activation (Tab + Enter/Space): such click comes
-        // with detail === 0 and mousedown does not precede it.
-        btn.addEventListener('click', (e) => {
-            if (e.detail === 0) run();
-        });
+        // Cancelling mousedown keeps focus and caret in the editor; the
+        // action runs on click (release). Running it on mousedown made a
+        // modal open under the pointer, and the release then light-
+        // dismissed it.
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', run);
 
         this.element.appendChild(btn);
         this.buttons.set(btnConfig.name, btn);

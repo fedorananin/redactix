@@ -10,6 +10,7 @@
 
 import { placePopover, mirrorTheme } from '../../ui/popover.js';
 import { pushEscapeLayer } from '../../core/layers.js';
+import { bindMenuKeys, focusFirstMenuItem, createMenuItem, createMenuDivider, captureFocus } from '../../ui/a11y.js';
 import { TEXT_BLOCK_TAGS, isAllowedIn } from '../../core/schema.js';
 import { isListEl } from './BlockResolver.js';
 import { currentPresetClass } from './BlockCommands.js';
@@ -28,11 +29,14 @@ export default class BlockMenu {
         this.ctrl = ctrl;
         this.instance = ctrl.instance;
         this.popEscape = null;
+        this.restoreFocus = null;
 
         this.el = document.createElement('div');
         this.el.className = 'redactix-block-menu';
         this.el.setAttribute('role', 'menu');
+        this.el.setAttribute('aria-label', ctrl.t('a11y.blockMenu'));
         this.el.style.display = 'none';
+        bindMenuKeys(this.el, () => this.hide());
         document.body.appendChild(this.el);
         this.instance.onDestroy(() => {
             this.hide();
@@ -48,13 +52,17 @@ export default class BlockMenu {
         return !!node && this.el.contains(node);
     }
 
-    /** Open the menu for `block`, anchored to `anchorEl` (a handle). */
-    open(block, anchorEl) {
+    /**
+     * Open the menu for `block`, anchored to `anchorEl` (a handle, or the
+     * block itself). `keyboard` moves focus into the menu.
+     */
+    open(block, anchorEl, { keyboard = false } = {}) {
         const root = this.instance.editorEl;
         if (!block || !root.contains(block)) {
             this.hide();
             return;
         }
+        this.restoreFocus = captureFocus();
         this.build(block);
 
         // `redactix-wrapper` defines the CSS variables; theme / RTL / lite
@@ -69,10 +77,15 @@ export default class BlockMenu {
         if (!this.popEscape) {
             this.popEscape = pushEscapeLayer(() => this.hide(), { scope: [this.instance.wrapper, this.el] });
         }
+        if (keyboard) focusFirstMenuItem(this.el);
     }
 
     hide() {
+        // Give focus (and the caret) back only if the menu had taken it.
+        const hadFocus = this.el.contains(document.activeElement);
         this.el.style.display = 'none';
+        if (hadFocus && this.restoreFocus) this.restoreFocus();
+        this.restoreFocus = null;
         if (this.popEscape) {
             this.popEscape();
             this.popEscape = null;
@@ -152,8 +165,14 @@ export default class BlockMenu {
             groups.push({ label: t('blockControl.listType'), items });
         }
 
+        // Moving: the keyboard alternative to dragging the handle.
+        const moves = [];
+        if (ctrl.commands.canMove(block, -1)) moves.push({ icon: '↑', label: t('blockControl.moveUp'), action: () => ctrl.moveBlock(-1) });
+        if (ctrl.commands.canMove(block, 1)) moves.push({ icon: '↓', label: t('blockControl.moveDown'), action: () => ctrl.moveBlock(1) });
+
         // Actions.
         const actions = [
+            ...moves,
             { icon: '⊕', label: t('blockControl.insertBlockBelow'), action: () => ctrl.insertElementAfter() },
             { icon: '⧉', label: t('blockControl.duplicate'), action: () => ctrl.duplicateBlock() }
         ];
@@ -191,18 +210,17 @@ export default class BlockMenu {
     }
 
     render(groups) {
-        this.el.innerHTML = '';
+        this.el.replaceChildren();
         groups.forEach((group, i) => {
-            if (i > 0) {
-                const divider = document.createElement('div');
-                divider.className = 'redactix-menu-divider';
-                this.el.appendChild(divider);
-            }
+            if (i > 0) this.el.appendChild(createMenuDivider());
             const groupEl = document.createElement('div');
             groupEl.className = 'redactix-menu-group';
+            groupEl.setAttribute('role', 'group');
             if (group.label) {
+                groupEl.setAttribute('aria-label', group.label);
                 const label = document.createElement('div');
                 label.className = 'redactix-menu-group-label';
+                label.setAttribute('aria-hidden', 'true');
                 label.textContent = group.label;
                 groupEl.appendChild(label);
             }
@@ -211,24 +229,16 @@ export default class BlockMenu {
         });
     }
 
-    renderItem({ icon, label, action, danger = false, active = false }) {
-        const item = document.createElement('div');
-        item.className = 'redactix-menu-item' +
-            (danger ? ' redactix-menu-item-danger' : '') +
-            (active ? ' is-active' : '');
-        item.setAttribute('role', 'menuitem');
-        // Labels can come from user config (preset names) — text only.
-        const iconEl = document.createElement('span');
-        iconEl.className = 'redactix-menu-icon';
-        iconEl.textContent = icon || '';
-        const labelEl = document.createElement('span');
-        labelEl.textContent = label;
-        item.append(iconEl, labelEl);
-        item.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.hide();
-            action();
+    renderItem({ icon, label, action, danger = false, active = null }) {
+        return createMenuItem({
+            icon: icon || '',
+            label,
+            danger,
+            active,
+            action: () => {
+                this.hide();
+                action();
+            }
         });
-        return item;
     }
 }

@@ -32,18 +32,25 @@ export default class HandleLayer {
         this.instance = ctrl.instance;
         this.targets = { block: null, list: null, container: null };
         this.els = {
-            block: this.create('redactix-block-handle', DOTS_SVG),
+            block: this.create('redactix-block-handle', DOTS_SVG, ctrl.t('a11y.blockHandle')),
             list: this.create('redactix-block-handle redactix-list-handle', LINES_SVG, ctrl.t('blockControl.dragEntireList')),
-            container: this.create('redactix-block-handle redactix-container-handle', DOTS_SVG)
+            container: this.create('redactix-block-handle redactix-container-handle', DOTS_SVG, ctrl.t('a11y.containerHandle'))
         };
     }
 
-    create(className, svg, title = '') {
-        const el = document.createElement('div');
+    create(className, svg, label) {
+        const el = document.createElement('button');
+        el.type = 'button';
+        // Pointer affordance only — the keyboard path is Ctrl+/.
+        el.tabIndex = -1;
         el.className = className;
         el.innerHTML = svg;
         el.contentEditable = 'false';
-        if (title) el.title = title;
+        el.title = label;
+        el.setAttribute('aria-label', label);
+        el.setAttribute('aria-haspopup', 'menu');
+        // Pressing a handle must not take focus out of the editor.
+        el.addEventListener('mousedown', (e) => e.preventDefault());
         el.style.display = 'none';
         this.instance.wrapper.appendChild(el);
         return el;

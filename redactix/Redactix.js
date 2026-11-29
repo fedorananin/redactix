@@ -371,6 +371,7 @@ class RedactixInstance {
         this.editorEl = document.createElement('div');
         this.editorEl.className = 'redactix-editor';
         this.editorEl.contentEditable = true;
+        this.nameEditor();
 
         // Apply max height if specified
         if (this.config.maxHeight) {
@@ -424,6 +425,44 @@ class RedactixInstance {
         if (this.textarea.form) {
             this.listen(this.textarea.form, 'submit', () => this.syncImmediate(), true);
         }
+    }
+
+    /**
+     * A contenteditable has no implicit role or name. It takes over the
+     * textarea's: aria-labelledby / aria-label / <label>, else a default —
+     * and clicking that <label> focuses the editor, as it did the textarea.
+     */
+    nameEditor() {
+        const editor = this.editorEl;
+        const textarea = this.textarea;
+        editor.setAttribute('role', 'textbox');
+        editor.setAttribute('aria-multiline', 'true');
+
+        const labels = Array.from(textarea.labels || []);
+        const labelText = labels.map(label => {
+            const copy = label.cloneNode(true);
+            copy.querySelectorAll('textarea, input, select, .redactix-wrapper').forEach(el => el.remove());
+            return copy.textContent.trim();
+        }).filter(Boolean).join(' ');
+
+        if (textarea.getAttribute('aria-labelledby')) {
+            editor.setAttribute('aria-labelledby', textarea.getAttribute('aria-labelledby'));
+        } else {
+            editor.setAttribute('aria-label',
+                textarea.getAttribute('aria-label') || labelText || this.t('a11y.editor'));
+        }
+        if (textarea.getAttribute('aria-describedby')) {
+            editor.setAttribute('aria-describedby', textarea.getAttribute('aria-describedby'));
+        }
+        if (textarea.required) editor.setAttribute('aria-required', 'true');
+
+        // A wrapping <label> also contains the editor: leave its clicks alone.
+        labels.filter(label => !label.contains(textarea)).forEach(label => {
+            this.listen(label, 'click', (e) => {
+                e.preventDefault();
+                editor.focus();
+            });
+        });
     }
 
     createCounter() {

@@ -1,6 +1,7 @@
 import Module from '../core/Module.js';
 import Icons from '../ui/Icons.js';
-import { inputGroup, checkbox } from '../ui/form-helpers.js';
+import { inputGroup, checkbox, statusLine, markInvalid } from '../ui/form-helpers.js';
+import { bindMenuKeys, focusFirstMenuItem, createMenuItem, createMenuDivider, captureFocus } from '../ui/a11y.js';
 import { placePopover } from '../ui/popover.js';
 import { pushEscapeLayer } from '../core/layers.js';
 
@@ -51,10 +52,13 @@ function insertCellAt(tr, cell, col, gridInfo) {
 }
 
 /** Replace a cell by one with another tag, keeping attributes and children. */
-function retagCell(cell, tag) {
+// `scope` (headers only): which cells this <th> labels, for screen readers.
+function retagCell(cell, tag, scope = 'col') {
     if (cell.tagName === tag.toUpperCase()) return cell;
     const next = document.createElement(tag);
     Array.from(cell.attributes).forEach(a => next.setAttribute(a.name, a.value));
+    if (tag !== 'th') next.removeAttribute('scope');
+    else if (!next.hasAttribute('scope')) next.setAttribute('scope', scope);
     while (cell.firstChild) next.appendChild(cell.firstChild);
     cell.parentNode.replaceChild(next, cell);
     return next;
@@ -92,39 +96,49 @@ export default class Table extends Module {
         ];
     }
 
+    createHandle(className, label) {
+        const handle = document.createElement('button');
+        handle.type = 'button';
+        // Pointer affordance only — the keyboard path is Ctrl+/ in a cell.
+        handle.tabIndex = -1;
+        handle.className = 'redactix-table-handle ' + className;
+        handle.title = label;
+        handle.setAttribute('aria-label', label);
+        handle.setAttribute('aria-haspopup', 'menu');
+        // Keep the caret in the editor.
+        handle.addEventListener('mousedown', (e) => e.preventDefault());
+        return handle;
+    }
+
     createHandles() {
         // Handle for cell (td/th)
-        this.cellHandle = document.createElement('div');
-        this.cellHandle.className = 'redactix-table-handle redactix-table-cell-handle';
-        this.cellHandle.innerHTML = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+        this.cellHandle = this.createHandle('redactix-table-cell-handle', this.t('blockControl.cellSettings'));
+        this.cellHandle.innerHTML = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7" rx="1"/>
             <rect x="14" y="3" width="7" height="7" rx="1"/>
             <rect x="3" y="14" width="7" height="7" rx="1"/>
             <rect x="14" y="14" width="7" height="7" rx="1"/>
         </svg>`;
         this.cellHandle.style.display = 'none';
-        this.cellHandle.title = this.t('blockControl.cellSettings');
         this.instance.wrapper.appendChild(this.cellHandle);
 
         // Handle for row (tr)
-        this.rowHandle = document.createElement('div');
-        this.rowHandle.className = 'redactix-table-handle redactix-table-row-handle';
-        this.rowHandle.innerHTML = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+        this.rowHandle = this.createHandle('redactix-table-row-handle', this.t('blockControl.rowSettings'));
+        this.rowHandle.innerHTML = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
             <rect x="3" y="4" width="18" height="3" rx="1"/>
             <rect x="3" y="10" width="18" height="3" rx="1"/>
             <rect x="3" y="16" width="18" height="3" rx="1"/>
         </svg>`;
         this.rowHandle.style.display = 'none';
-        this.rowHandle.title = this.t('blockControl.rowSettings');
         this.instance.wrapper.appendChild(this.rowHandle);
 
         this.cellHandle.addEventListener('click', (e) => {
             e.stopPropagation();
-            this.showContextMenuAtHandle(this.cellHandle, 'cell');
+            this.showContextMenuAtHandle(this.cellHandle, 'cell', { keyboard: e.detail === 0 });
         });
         this.rowHandle.addEventListener('click', (e) => {
             e.stopPropagation();
-            this.showContextMenuAtHandle(this.rowHandle, 'row');
+            this.showContextMenuAtHandle(this.rowHandle, 'row', { keyboard: e.detail === 0 });
         });
     }
 
@@ -218,14 +232,14 @@ export default class Table extends Module {
 
         // Cell handle: top right of the cell
         this.cellHandle.style.display = 'flex';
-        this.cellHandle.style.left = `${cellRect.right - wrapperRect.left - 20}px`;
+        this.cellHandle.style.left = `${cellRect.right - wrapperRect.left - 24}px`;
         this.cellHandle.style.top = `${cellRect.top - wrapperRect.top + 2}px`;
 
         // Row handle: left of the row
         if (rowRect) {
             this.rowHandle.style.display = 'flex';
-            this.rowHandle.style.left = `${Math.max(2, rowRect.left - wrapperRect.left - 22)}px`;
-            this.rowHandle.style.top = `${rowRect.top - wrapperRect.top + (rowRect.height / 2) - 10}px`;
+            this.rowHandle.style.left = `${Math.max(2, rowRect.left - wrapperRect.left - 26)}px`;
+            this.rowHandle.style.top = `${rowRect.top - wrapperRect.top + (rowRect.height / 2) - 12}px`;
         }
     }
 
@@ -249,7 +263,9 @@ export default class Table extends Module {
         this.contextMenu = document.createElement('div');
         this.contextMenu.className = 'redactix-table-menu';
         this.contextMenu.setAttribute('role', 'menu');
+        this.contextMenu.setAttribute('aria-label', this.t('a11y.tableMenu'));
         this.contextMenu.style.display = 'none';
+        bindMenuKeys(this.contextMenu, () => this.hideContextMenu());
         this.instance.wrapper.appendChild(this.contextMenu);
     }
 
@@ -257,9 +273,9 @@ export default class Table extends Module {
         return !!this.contextMenu && this.contextMenu.style.display === 'block';
     }
 
-    showContextMenuAtHandle(handle, type) {
+    showContextMenuAtHandle(handle, type, options) {
         if (!this.liveCell()) return;
-        this.openMenu(type, handle.getBoundingClientRect());
+        this.openMenu(type, handle.getBoundingClientRect(), options);
     }
 
     showContextMenu(e) {
@@ -267,7 +283,14 @@ export default class Table extends Module {
         this.openMenu('full', point);
     }
 
-    openMenu(type, anchorRect) {
+    /** Keyboard entry point (Ctrl+/ with the caret in `cell`). */
+    openMenuForCell(cell) {
+        this.currentCell = cell;
+        this.openMenu('full', cell.getBoundingClientRect(), { keyboard: true });
+    }
+
+    openMenu(type, anchorRect, { keyboard = false } = {}) {
+        this._restoreFocus = captureFocus();
         this.buildContextMenu(type);
         // position:fixed (see CSS) — never clipped by the wrapper's
         // overflow, flips above when there's no room below.
@@ -276,10 +299,14 @@ export default class Table extends Module {
         if (!this._popEscape) {
             this._popEscape = pushEscapeLayer(() => this.hideContextMenu(), { scope: [this.instance.wrapper] });
         }
+        if (keyboard) focusFirstMenuItem(this.contextMenu);
     }
 
     hideContextMenu() {
+        const hadFocus = !!this.contextMenu && this.contextMenu.contains(document.activeElement);
         if (this.contextMenu) this.contextMenu.style.display = 'none';
+        if (hadFocus && this._restoreFocus) this._restoreFocus();
+        this._restoreFocus = null;
         if (this._popEscape) {
             this._popEscape();
             this._popEscape = null;
@@ -295,7 +322,7 @@ export default class Table extends Module {
     }
 
     buildContextMenu(type = 'full') {
-        this.contextMenu.innerHTML = '';
+        this.contextMenu.replaceChildren();
         const cell = this.currentCell;
         if (!cell) return;
         const row = cell.parentElement;
@@ -353,20 +380,17 @@ export default class Table extends Module {
 
         actions.filter(Boolean).forEach(item => {
             if (item.type === 'divider') {
-                const div = document.createElement('div');
-                div.className = 'redactix-menu-divider';
-                this.contextMenu.appendChild(div);
+                this.contextMenu.appendChild(createMenuDivider());
                 return;
             }
-            const btn = document.createElement('div');
-            btn.className = 'redactix-menu-item' + (item.danger ? ' redactix-menu-item-danger' : '');
-            btn.setAttribute('role', 'menuitem');
-            btn.textContent = item.label;
-            btn.addEventListener('click', () => {
-                this.hideContextMenu();
-                item.action();
-            });
-            this.contextMenu.appendChild(btn);
+            this.contextMenu.appendChild(createMenuItem({
+                label: item.label,
+                danger: item.danger,
+                action: () => {
+                    this.hideContextMenu();
+                    item.action();
+                }
+            }));
         });
     }
 
@@ -392,7 +416,8 @@ export default class Table extends Module {
         rowsGroup.field.max = String(MAX_ROWS);
         colsGroup.field.max = String(MAX_COLS);
         const header = checkbox(this.t('table.firstRowHeader'), true);
-        form.append(rowsGroup, colsGroup, header);
+        const status = statusLine('', { error: true });
+        form.append(rowsGroup, colsGroup, header, status);
 
         this.instance.modal.open({
             title: this.t('table.title'),
@@ -400,7 +425,10 @@ export default class Table extends Module {
             onSave: () => {
                 const rows = parseInt(rowsGroup.field.value, 10);
                 const cols = parseInt(colsGroup.field.value, 10);
-                if (!(rows > 0 && cols > 0)) return false;
+                if (!(rows > 0 && cols > 0)) {
+                    markInvalid(rows > 0 ? colsGroup.field : rowsGroup.field, status, this.t('table.invalidSize'));
+                    return false;
+                }
                 this.instance.selection.restore();
                 this.insertTable(Math.min(rows, MAX_ROWS), Math.min(cols, MAX_COLS), header.field.checked);
             }
@@ -425,6 +453,7 @@ export default class Table extends Module {
             const tr = document.createElement('tr');
             for (let j = 0; j < cols; j++) {
                 const th = document.createElement('th');
+                th.scope = 'col';
                 th.textContent = `${this.t('table.headerPrefix')} ${j + 1}`;
                 tr.appendChild(th);
             }
@@ -565,7 +594,10 @@ export default class Table extends Module {
                 }
                 const isHead = tr.parentElement && tr.parentElement.tagName === 'THEAD';
                 const c = document.createElement(isHead ? 'th' : 'td');
-                if (isHead) c.textContent = this.t('table.headerPrefix');
+                if (isHead) {
+                    c.scope = 'col';
+                    c.textContent = this.t('table.headerPrefix');
+                }
                 else c.innerHTML = '<br>';
                 insertCellAt(tr, c, boundary, info);
             });
@@ -650,7 +682,10 @@ export default class Table extends Module {
 
     toggleHeaderCell() {
         this.tableOp((table, cell) => {
-            this.currentCell = retagCell(cell, cell.tagName === 'TH' ? 'td' : 'th');
+            const row = cell.parentElement;
+            // A lone header at the start of a body row labels that row.
+            const scope = row.parentElement.tagName !== 'THEAD' && row.cells[0] === cell ? 'row' : 'col';
+            this.currentCell = retagCell(cell, cell.tagName === 'TH' ? 'td' : 'th', scope);
         });
     }
 

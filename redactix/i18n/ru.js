@@ -157,6 +157,7 @@ export default {
 
     // Table module
     table: {
+        invalidSize: 'Укажите хотя бы 1 строку и 1 столбец',
         title: 'Вставить таблицу',
         rows: 'Строки',
         columns: 'Столбцы',
@@ -223,6 +224,8 @@ export default {
 
     // Block Control module
     blockControl: {
+        moveUp: 'Переместить выше',
+        moveDown: 'Переместить ниже',
         transformTo: 'Преобразовать в',
         paragraph: 'Параграф',
         heading1: 'Заголовок 1',
@@ -332,6 +335,24 @@ export default {
         pending: 'Дождитесь окончания загрузки',
         progress: 'Загрузка… {percent}%',
         loadMore: 'Загрузить ещё'
+    },
+
+    // Accessible names (screen readers, voice control)
+    a11y: {
+        reorderImage: 'Переместить фото {position} (стрелки вверх / вниз)',
+        editor: 'Текстовый редактор',
+        toolbar: 'Панель инструментов редактора',
+        formatting: 'Форматирование текста',
+        blockHandle: 'Действия с блоком (Ctrl+/)',
+        containerHandle: 'Действия с контейнером',
+        blockMenu: 'Меню блока',
+        tableMenu: 'Меню таблицы',
+        slashMenu: 'Вставить блок',
+        findPanel: 'Найти и заменить',
+        findField: 'Найти',
+        replaceField: 'Заменить на',
+        embedSource: 'Источник вставки',
+        elementPath: 'Путь до элемента'
     },
 
     // Counter
